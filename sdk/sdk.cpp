@@ -41,8 +41,40 @@ namespace sdk
 
                 const FProperty* primaryActorTick = actor->findProperty("PrimaryActorTick");
                 if (!primaryActorTick || primaryActorTick->Offset != primaryActorTickOffset)
+                {
+                    // Diagnostics for a layout mismatch: show what the class really holds so the
+                    // dump can be checked against the running build.
+                    LOG_ERROR("Engine.Actor at {:p}: SuperStruct {:p}, Children {:p}, "
+                              "ChildProperties {:p}, PropertiesSize {:#x}",
+                              static_cast<const void*>(actor),
+                              static_cast<const void*>(actor->SuperStruct),
+                              static_cast<const void*>(actor->Children),
+                              static_cast<const void*>(actor->ChildProperties),
+                              actor->PropertiesSize);
+                    int shown = 0;
+                    for (const FField* field = actor->ChildProperties;
+                         field && shown < 64;
+                         field = field->Next, ++shown)
+                    {
+                        const auto* property = static_cast<const FProperty*>(field);
+                        LOG_ERROR("  field[{}] '{}' class '{}' offset {:#x} (ptr {:p})",
+                                  shown,
+                                  field->getName(),
+                                  field->getClassName(),
+                                  property->Offset,
+                                  static_cast<const void*>(field));
+                    }
+                    if (primaryActorTick)
+                        LOG_ERROR("PrimaryActorTick found with Offset {:#x} (expected {:#x})",
+                                  primaryActorTick->Offset,
+                                  primaryActorTickOffset);
+                    else
+                        LOG_ERROR("PrimaryActorTick not found in the Engine.Actor ChildProperties "
+                                  "chain ({} fields shown)",
+                                  shown);
                     return fail("Actor.PrimaryActorTick mismatch (UStruct::ChildProperties / "
                                 "FProperty::Offset)");
+                }
 
                 const UFunction* getLocation = actor->findFunction("K2_GetActorLocation");
                 if (!getLocation)
