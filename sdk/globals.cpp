@@ -205,6 +205,19 @@ namespace sdk::globals
                    testsFunctionFlag(code.data(), code.size(), FUNC_HasOutParms);
         }
 
+        // Explains why a vtable slot did not match: whether its code is readable and which flag
+        // test is missing.
+        std::string describeProcessEventCandidate(std::uintptr_t function, std::size_t available)
+        {
+            const std::size_t size = std::min(available, outParmsTestWindow);
+            std::vector<std::uint8_t> code(size);
+            if (!memory::copy(function, code.data(), code.size())) return "unreadable";
+            return std::format("native={} outParms={}",
+                               testsFunctionFlag(
+                                   code.data(), std::min(size, nativeTestWindow), FUNC_Native),
+                               testsFunctionFlag(code.data(), size, FUNC_HasOutParms));
+        }
+
     } // namespace
 
     bool locateObjects()
@@ -241,16 +254,22 @@ namespace sdk::globals
     {
         // GObjects[0] is a UPackage, which keeps UObject's ProcessEvent; AActor overrides it.
         const UObject* object = objectAt(0);
-        if (!object) return false;
+        if (!object)
+        {
+            LOG_ERROR("ProcessEvent: GObjects[0] is null");
+            return false;
+        }
 
         const std::vector<Region> regions = imageRegions();
         const auto vtable = reinterpret_cast<std::uintptr_t>(object->VTable);
+        std::size_t scanned = 0;
         for (std::size_t index = 0; index < maxVTableEntries; ++index)
         {
             const std::uintptr_t function =
                 memory::read<std::uintptr_t>(vtable + index * sizeof(void*)).value_or(0);
             const Region* region = regionOf(regions, function);
             if (!region || !(region->protection & executableProtection)) break;
+            ++scanned;
             if (isProcessEvent(function, region->end - function))
             {
                 g_processEventIndex = index;
@@ -259,6 +278,34 @@ namespace sdk::globals
                     "ProcessEvent at +0x{:X}, vtable index 0x{:X}", rva(g_processEvent), index);
                 return true;
             }
+        }
+
+        // Diagnostics: a failed scan is usually a vtable layout or code-pattern mismatch, so
+        // report the object and every slot examined before the loop stopped.
+        LOG_ERROR("ProcessEvent scan failed: GObjects[0] '{}' at {:p}, vtable {:p} (+0x{:X}), "
+                  "{} executable slots scanned",
+                  object->getName(),
+                  static_cast<const void*>(object),
+                  static_cast<const void*>(object->VTable),
+                  rva(object->VTable),
+                  scanned);
+        for (std::size_t index = 0; index < scanned && index < 64; ++index)
+        {
+            const std::uintptr_t function =
+                memory::read<std::uintptr_t>(vtable + index * sizeof(void*)).value_or(0);
+            const Region* region = regionOf(regions, function);
+            LOG_ERROR("  vt[{}] +0x{:X} {}",
+                      index,
+                      rva(reinterpret_cast<const void*>(function)),
+                      describeProcessEventCandidate(function, region->end - function));
+        }
+        if (scanned < maxVTableEntries)
+        {
+            const std::uintptr_t function =
+                memory::read<std::uintptr_t>(vtable + scanned * sizeof(void*)).value_or(0);
+            LOG_ERROR("  vt[{}] +0x{:X} is not an executable image address (scan stop)",
+                      scanned,
+                      rva(reinterpret_cast<const void*>(function)));
         }
         return false;
     }
