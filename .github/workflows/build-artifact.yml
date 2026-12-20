@@ -36,13 +36,14 @@ jobs:
           Copy-Item bin\Release-x64\akebi-silver.dll $out
           if (Test-Path bin\Release-x64\akebi-silver.pdb) { Copy-Item bin\Release-x64\akebi-silver.pdb $out }
 
-          $files = Get-ChildItem $out | Select-Object Name, Length
-          $lines = foreach ($file in $files)
+          # Hash the packaged files before SHA256SUMS.txt itself is written.
+          # Do not pipe through Select-Object here: the selected objects lose FullName.
+          $lines = foreach ($file in (Get-ChildItem $out -File))
           {
             $hash = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLower()
             "{0}  {1}  {2} bytes" -f $hash, $file.Name, $file.Length
           }
-          $lines | Set-Content -Encoding ascii "$out\SHA256SUMS.txt"
+          $lines | Set-Content -Encoding ascii (Join-Path $out "SHA256SUMS.txt")
           $lines | Write-Host
 
       - uses: actions/upload-artifact@v4
