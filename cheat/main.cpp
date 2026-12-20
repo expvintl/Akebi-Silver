@@ -6,6 +6,8 @@
 #include "core/core.h"
 #include "core/crash.h"
 #include "core/ui/notify.h"
+#include "sdk/globals.h"
+#include "sdk/object.h"
 
 #include <thread>
 
@@ -40,8 +42,23 @@ namespace cheat
 
         const HWND window = core::waitForWindow(L"UnrealWindow");
 
-        // The game window exists before the engine has finished linking its classes, so the
-        // SDK self-check can run against a half-loaded object array; retry until it passes.
+        // The game window exists long before the engine finishes loading its class layout: at
+        // that point GObjects is still growing and Engine.Actor has no properties yet. Wait for
+        // the object count to settle as a ready signal (capped at 30 seconds), then let the
+        // self-check below retry until the layout matches this build.
+        const auto waitDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (!sdk::globals::locateObjects() && std::chrono::steady_clock::now() < waitDeadline)
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::int32_t settledCount = sdk::objectCount();
+        while (settledCount > 0 && std::chrono::steady_clock::now() < waitDeadline)
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            const std::int32_t count = sdk::objectCount();
+            if (count == settledCount) break;
+            settledCount = count;
+        }
+        LOG_INFO("Engine object count settled at {}; starting the SDK self-check", settledCount);
+
         bool sdkReady = false;
         for (int attempt = 1; attempt <= 120 && !(sdkReady = sdk::initialize()); ++attempt)
         {
