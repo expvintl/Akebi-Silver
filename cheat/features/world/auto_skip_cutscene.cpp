@@ -17,9 +17,9 @@ namespace cheat::features
     AutoSkipCutscene::AutoSkipCutscene()
         : Feature({
               .id = "auto_skip_cutscene",
-              .name = "Auto Skip Story",
+              .name = "自动跳过剧情",
               .section = sections::world,
-              .description = "Skips story segments and confirms the summary.",
+              .description = "跳过剧情片段并确认摘要。",
           })
     {
     }

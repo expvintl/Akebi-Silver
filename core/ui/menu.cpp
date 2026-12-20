@@ -129,12 +129,12 @@ namespace core::ui::menu
             ImGui::EndChild();
 
             // Unloading is unavailable in the manually mapped build.
-            // if (navButton(ICON_FA_POWER_OFF, "Unload", false, true)) requestUnload();
+            // if (navButton(ICON_FA_POWER_OFF, "卸载", false, true)) requestUnload();
             const auto key = settings::menuKey();
             if (!key.empty() && height >= headerHeight + footerHeight)
             {
                 const std::string hint =
-                    std::format(ICON_FA_KEYBOARD "   {}   Toggle menu", key.toString());
+                    std::format(ICON_FA_KEYBOARD "   {}   切换菜单", key.toString());
                 const float hintWidth = ImGui::CalcTextSize(hint.c_str()).x;
                 if (hintWidth < sidebarWidth - 16.0f)
                 {
@@ -196,7 +196,7 @@ namespace core::ui::menu
                 for (std::size_t i = 0; i < sections.size(); ++i)
                     if (sections[i].id == settings::sectionId) g_section = i;
             }
-            ImGui::SetItemTooltip("Manage profiles (%s)", profile.c_str());
+            ImGui::SetItemTooltip("管理方案 (%s)", profile.c_str());
 
             const ImVec2 headerEnd = ImGui::GetWindowPos() + ImVec2(0, headerHeight - 1.0f);
             ImGui::GetWindowDrawList()->AddLine(

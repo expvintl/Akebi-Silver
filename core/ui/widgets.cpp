@@ -131,11 +131,11 @@ namespace core::ui
         void hotkeyChipTooltip(const HotkeyChip& chip)
         {
             if (chip.capturing)
-                ImGui::SetItemTooltip("Press a key to bind\nEsc to cancel");
+                ImGui::SetItemTooltip("按下按键进行绑定\nEsc 取消");
             else if (chip.keyName.empty())
-                ImGui::SetItemTooltip("Hotkey: none\nClick to bind");
+                ImGui::SetItemTooltip("热键：无\n点击绑定");
             else
-                ImGui::SetItemTooltip("Hotkey: %s\nClick to rebind, right-click to clear",
+                ImGui::SetItemTooltip("热键：%s\n点击重新绑定，右键清除",
                                       chip.keyName.c_str());
         }
 

@@ -12,9 +12,9 @@ namespace cheat::features
         NoWorldBoundary()
             : Feature({
                   .id = "no_world_boundary",
-                  .name = "No World Boundary",
+                  .name = "无世界边界",
                   .section = sections::movement,
-                  .description = "Turns off the walls at the edge of the map.",
+                  .description = "关闭地图边缘的空气墙。",
               })
         {
         }

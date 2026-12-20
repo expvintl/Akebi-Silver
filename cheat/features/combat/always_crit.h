@@ -15,7 +15,7 @@ namespace cheat::features
         void onDisable() override;
 
         private:
-        AttributeBoost m_chance{"Always Crit", SDK::ESPAttributeType::ATK_CriticalChance};
+        AttributeBoost m_chance{"必定暴击", SDK::ESPAttributeType::ATK_CriticalChance};
     };
 
 } // namespace cheat::features

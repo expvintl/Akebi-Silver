@@ -42,17 +42,17 @@ namespace cheat::features
     PlayerSpeed::PlayerSpeed()
         : Feature({
               .id = "player_speed",
-              .name = "Player Speed",
+              .name = "玩家速度",
               .section = sections::movement,
-              .description = "Scales movement speed. Switch pace to apply.",
+              .description = "按倍率调整移动速度。切换速度档后生效。",
           })
     {
     }
 
     void PlayerSpeed::drawMenu()
     {
-        core::ui::sliderFloat("Multiplier", m_multiplier, 1.0f, 5.0f, "%.2fx");
-        core::ui::toggle("Also in combat", m_inCombat);
+        core::ui::sliderFloat("倍率", m_multiplier, 1.0f, 5.0f, "%.2fx");
+        core::ui::toggle("战斗中同样生效", m_inCombat);
     }
 
     std::string PlayerSpeed::statusText() const

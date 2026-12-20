@@ -25,7 +25,7 @@ namespace cheat::features
         constexpr int logLimit = 20;
 
         constexpr int stunMode = 1;
-        constexpr const char* modes[] = {"Kill", "Stun"};
+        constexpr const char* modes[] = {"击杀", "眩晕"};
 
         double read(Script& attributes, SDK::AActor* actor, Attribute type)
         {
@@ -37,26 +37,26 @@ namespace cheat::features
     KillAura::KillAura()
         : Feature({
               .id = "kill_aura",
-              .name = "Kill Aura",
+              .name = "击杀光环",
               .section = sections::combat,
               .description =
-                  "Repeatedly kill or stun nearby enemies. May affect the entire battle.",
+                  "反复击杀或眩晕附近敌人，可能影响整个战斗。",
           })
     {
     }
 
     void KillAura::drawMenu()
     {
-        core::ui::combo("Mode", m_mode, modes);
-        core::ui::sliderFloat("Radius", m_radius, 2.0f, 40.0f, "%.0f m");
-        core::ui::toggle("Include bosses", m_bosses);
-        core::ui::toggle("Hit all when single targets are out of reach", m_hitAll);
+        core::ui::combo("模式", m_mode, modes);
+        core::ui::sliderFloat("半径", m_radius, 2.0f, 40.0f, "%.0f m");
+        core::ui::toggle("包括首领", m_bosses);
+        core::ui::toggle("单体目标够不到时攻击所有目标", m_hitAll);
     }
 
     std::string KillAura::statusText() const
     {
         return std::format(
-            "{} Aura {:.0f} m", m_mode.get() == stunMode ? "Stun" : "Kill", m_radius.get());
+            "{} 光环 {:.0f} m", m_mode.get() == stunMode ? "眩晕" : "击杀", m_radius.get());
     }
 
     void KillAura::onTick(float)

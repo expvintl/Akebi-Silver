@@ -46,23 +46,23 @@ namespace cheat::features
     EnemyVacuum::EnemyVacuum()
         : Feature({
               .id = "enemy_vacuum",
-              .name = "Enemy Vacuum",
+              .name = "敌人吸附",
               .section = sections::combat,
-              .description = "Holds nearby enemies in front of you. Bosses are optional.",
+              .description = "把附近的敌人吸附到你面前。可选是否包括首领。",
           })
     {
     }
 
     void EnemyVacuum::drawMenu()
     {
-        core::ui::sliderFloat("Range", m_range, 5.0f, 80.0f, "%.0f m");
-        core::ui::sliderFloat("Distance in front", m_distance, 1.0f, 10.0f, "%.1f m");
-        core::ui::toggle("Include bosses", m_bosses);
+        core::ui::sliderFloat("范围", m_range, 5.0f, 80.0f, "%.0f m");
+        core::ui::sliderFloat("面前距离", m_distance, 1.0f, 10.0f, "%.1f m");
+        core::ui::toggle("包括首领", m_bosses);
     }
 
     std::string EnemyVacuum::statusText() const
     {
-        return std::format("Vacuum {:.0f} m", m_range.get());
+        return std::format("吸附 {:.0f} m", m_range.get());
     }
 
     void EnemyVacuum::onTick(float)

@@ -39,9 +39,9 @@ namespace cheat::features
     AlwaysCrit::AlwaysCrit()
         : Feature({
               .id = "always_crit",
-              .name = "Always Crit",
+              .name = "必定暴击",
               .section = sections::combat,
-              .description = "Makes party hits critical. The server may flag damage.",
+              .description = "使全队攻击必定暴击。服务器可能会判定异常伤害。",
           })
     {
     }

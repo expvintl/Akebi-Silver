@@ -15,22 +15,22 @@ namespace cheat::features
     AutoPuzzle::AutoPuzzle()
         : Feature({
               .id = "auto_puzzle",
-              .name = "Auto Puzzle",
+              .name = "自动解谜",
               .section = sections::world,
-              .description = "Shows safe codes, aligns lockpicks and guides maze balls. Enter "
-                             "codes and turn locks manually.",
+              .description = "显示保险箱密码、对齐开锁器并引导迷宫球。进入 "
+                             "密码和转动锁具仍需手动。",
           })
     {
     }
 
     void AutoPuzzle::drawMenu()
     {
-        core::ui::sliderFloat("Range", m_radius, 1.0f, 20.0f, "%.0f m");
-        core::ui::toggle("Show safe combination", m_safes);
-        if (m_safes) core::ui::sliderInt("Safe code size", m_safeTextSize, 20, 64, "%d px");
-        core::ui::toggle("Align lockpick", m_locks);
-        core::ui::toggle("Solve Wallborne Maze", m_mazes);
-        if (core::ui::actionButton(ICON_FA_PUZZLE_PIECE "  Try nearest puzzle", m_tryKey))
+        core::ui::sliderFloat("范围", m_radius, 1.0f, 20.0f, "%.0f m");
+        core::ui::toggle("显示保险箱密码", m_safes);
+        if (m_safes) core::ui::sliderInt("密码字号", m_safeTextSize, 20, 64, "%d px");
+        core::ui::toggle("对齐开锁器", m_locks);
+        core::ui::toggle("解开 Wallborne 迷宫", m_mazes);
+        if (core::ui::actionButton(ICON_FA_PUZZLE_PIECE "  尝试最近的谜题", m_tryKey))
             request();
     }
 

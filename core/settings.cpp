@@ -29,7 +29,7 @@ namespace core::settings
             public:
             General()
                 : Feature({.id = "general",
-                           .name = "General",
+                           .name = "通用",
                            .section = sectionId,
                            .toggleable = false})
             {
@@ -38,13 +38,13 @@ namespace core::settings
 
             void drawMenu() override
             {
-                ui::hotkey("Menu key", m_menuKey);
-                // ui::hotkey("Unload key", m_unloadKey);
-                ui::toggle("Block game input", m_blockInput);
-                if (ui::toggle("Show console", m_console)) log::setConsoleVisible(m_console);
+                ui::hotkey("菜单热键", m_menuKey);
+                // ui::hotkey("卸载热键", m_unloadKey);
+                ui::toggle("屏蔽游戏输入", m_blockInput);
+                if (ui::toggle("显示控制台", m_console)) log::setConsoleVisible(m_console);
                 ImGui::Separator();
-                ui::toggle("Lock menu position and size", m_lockMenu);
-                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Reset menu window", {-FLT_MIN, 0}))
+                ui::toggle("锁定菜单位置和大小", m_lockMenu);
+                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  重置菜单窗口", {-FLT_MIN, 0}))
                     ui::menu::resetWindow();
             }
 
@@ -63,7 +63,7 @@ namespace core::settings
             public:
             explicit Overlay(Field<bool>& notifications)
                 : Feature({.id = "overlay",
-                           .name = "Overlay",
+                           .name = "悬浮窗",
                            .section = sectionId,
                            .toggleable = false})
                 , m_notifications(notifications)
@@ -72,24 +72,24 @@ namespace core::settings
 
             void drawMenu() override
             {
-                if (ui::accentButton(ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT "  Edit layout"))
+                if (ui::accentButton(ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT "  编辑布局"))
                     ui::overlay::edit();
                 ImGui::SameLine();
-                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Reset positions")) m_positions.set({});
-                ImGui::SetItemTooltip("Return all three overlays to their default corners.");
+                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  重置位置")) m_positions.set({});
+                ImGui::SetItemTooltip("将三个悬浮窗恢复到默认角落。");
                 ImGui::Separator();
-                ui::toggle("Active feature list", m_status);
-                ui::toggle("FPS counter", m_fps);
-                ui::sliderInt("Overlay text", m_size, 13, 24, "%d px");
-                ui::sliderInt("Screen margin", m_margin, 8, 64, "%d px");
+                ui::toggle("已启用功能列表", m_status);
+                ui::toggle("FPS 计数器", m_fps);
+                ui::sliderInt("悬浮窗文字", m_size, 13, 24, "%d px");
+                ui::sliderInt("屏幕边距", m_margin, 8, 64, "%d px");
                 ImGui::Separator();
-                ui::toggle("Notifications", m_notifications);
+                ui::toggle("通知", m_notifications);
                 if (m_notifications)
                 {
-                    ui::sliderInt("Notification text", m_toastSize, 16, 28, "%d px");
-                    ui::sliderInt("Duration", m_duration, 2, 12, "%d s");
-                    if (ImGui::Button(ICON_FA_BELL "  Preview notification", {-FLT_MIN, 0}))
-                        ui::notify::push(ui::notify::Type::success, "Notification preview");
+                    ui::sliderInt("通知文字", m_toastSize, 16, 28, "%d px");
+                    ui::sliderInt("持续时间", m_duration, 2, 12, "%d s");
+                    if (ImGui::Button(ICON_FA_BELL "  预览通知", {-FLT_MIN, 0}))
+                        ui::notify::push(ui::notify::Type::success, "通知预览");
                 }
             }
 
@@ -108,7 +108,7 @@ namespace core::settings
             public:
             Profiles()
                 : Feature({.id = "profiles",
-                           .name = "Profiles",
+                           .name = "配置方案",
                            .section = sectionId,
                            .toggleable = false})
             {
@@ -126,11 +126,11 @@ namespace core::settings
                         {
                             if (config::loadProfile(name))
                                 ui::notify::push(ui::notify::Type::success,
-                                                 std::format("Profile '{}' loaded", name));
+                                                 std::format("已加载方案“{}”", name));
                             else
                                 ui::notify::push(
                                     ui::notify::Type::error,
-                                    "Check the profile file and resolve any unsaved changes.");
+                                    "请检查方案文件并处理未保存的更改。");
                         }
                     }
                     ImGui::EndCombo();
@@ -138,36 +138,36 @@ namespace core::settings
 
                 if (config::changedOnDisk())
                 {
-                    ImGui::TextWrapped("Autosave paused. Reload the file to discard local changes, "
-                                       "or save under a new name.");
-                    if (ImGui::Button("Reload profile from disk"))
+                    ImGui::TextWrapped("自动保存已暂停。重新加载文件将丢弃本地更改，"
+                                       "或另存为新名称。");
+                    if (ImGui::Button("从磁盘重新加载方案"))
                     {
                         if (config::reloadProfile())
-                            ui::notify::push(ui::notify::Type::success, "Profile reloaded");
+                            ui::notify::push(ui::notify::Type::success, "方案已重新加载");
                         else
                             ui::notify::push(ui::notify::Type::error,
-                                             "Missing or invalid profile. Local settings kept.");
+                                             "方案缺失或无效，已保留本地设置。");
                     }
                 }
-                const float buttonWidth = ImGui::CalcTextSize(ICON_FA_FLOPPY_DISK "  Save as").x +
+                const float buttonWidth = ImGui::CalcTextSize(ICON_FA_FLOPPY_DISK "  另存为").x +
                                           ImGui::GetStyle().FramePadding.x * 2.0f;
                 ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - buttonWidth -
                                         ImGui::GetStyle().ItemSpacing.x);
-                ImGui::InputTextWithHint("##name", "New profile name", &m_newName);
+                ImGui::InputTextWithHint("##name", "新方案名称", &m_newName);
                 ImGui::SameLine();
-                if (ImGui::Button(ICON_FA_FLOPPY_DISK "  Save as"))
+                if (ImGui::Button(ICON_FA_FLOPPY_DISK "  另存为"))
                 {
                     if (config::saveProfileAs(m_newName))
                     {
                         ui::notify::push(ui::notify::Type::success,
-                                         std::format("Profile '{}' saved", m_newName));
+                                         std::format("已保存方案“{}”", m_newName));
                         m_newName.clear();
                     }
                     else
                     {
                         ui::notify::push(ui::notify::Type::error,
-                                         "Could not save. Choose a new name with letters, digits, "
-                                         "spaces, - or _");
+                                         "保存失败。请使用字母、数字、"
+                                         "空格、- 或 _ 组成的名称。");
                     }
                 }
             }
@@ -183,7 +183,7 @@ namespace core::settings
 
     void registerFeatures()
     {
-        features::addSection({.id = sectionId, .name = "Settings", .icon = ICON_FA_GEAR});
+        features::addSection({.id = sectionId, .name = "设置", .icon = ICON_FA_GEAR});
         g_general = &features::add<General>();
         g_overlay = &features::add<Overlay>(g_general->m_notifications);
         features::add<Profiles>();

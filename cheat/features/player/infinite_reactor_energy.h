@@ -12,9 +12,9 @@ namespace cheat::features
         InfiniteReactorEnergy()
             : Feature({
                   .id = "infinite_reactor_energy",
-                  .name = "Infinite Reactor Energy",
+                  .name = "反应堆能量无限",
                   .section = sections::player,
-                  .description = "Keeps the reactor gauge full.",
+                  .description = "保持反应堆槽处于满值。",
               })
         {
         }

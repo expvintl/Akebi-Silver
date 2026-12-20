@@ -72,7 +72,7 @@ namespace core
 
         ui::notify::push(
             ui::notify::Type::success,
-            std::format("Loaded. Press {} to toggle the menu.", settings::menuKey().toString()));
+            std::format("已加载。按 {} 打开或关闭菜单。", settings::menuKey().toString()));
         ui::menu::setOpen(true);
         LOG_INFO("Core initialized");
         return true;

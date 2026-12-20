@@ -20,16 +20,16 @@ namespace cheat::features
     CameraFov::CameraFov()
         : Feature({
               .id = "camera_fov",
-              .name = "Camera FOV",
+              .name = "镜头视野",
               .section = sections::visual,
-              .description = "Offsets the camera zoom in degrees.",
+              .description = "以角度为单位偏移镜头缩放。",
           })
     {
     }
 
     void CameraFov::drawMenu()
     {
-        core::ui::sliderFloat("Offset", m_offset, -30.0f, 60.0f, "%+.0f deg");
+        core::ui::sliderFloat("偏移", m_offset, -30.0f, 60.0f, "%+.0f deg");
     }
 
     std::string CameraFov::statusText() const

@@ -13,10 +13,10 @@ namespace cheat::features
 
         // The system's period is a P_GameTimeTable row ID, starting at Morning (1), and not
         // ESkyTimePeriod.
-        constexpr std::array periods{"Morning", "Noon", "Dusk", "Night", "Late night"};
+        constexpr std::array periods{"早晨", "正午", "黄昏", "夜晚", "深夜"};
         constexpr int firstPeriod = 1;
         // ESPTODWeatherType starting at Sunny (1).
-        constexpr std::array weathers{"Sunny", "Rainy", "After rain", "Foggy"};
+        constexpr std::array weathers{"晴天", "下雨", "雨后", "有雾"};
         constexpr int firstWeather = 1;
         constexpr std::chrono::seconds applyInterval{1};
 
@@ -25,17 +25,17 @@ namespace cheat::features
     TimeOfDay::TimeOfDay()
         : Feature({
               .id = "time_of_day",
-              .name = "Time of Day",
+              .name = "时间",
               .section = sections::world,
-              .description = "Locks time and weather outside scripted scenes.",
+              .description = "在脚本场景之外锁定时间和天气。",
           })
     {
     }
 
     void TimeOfDay::drawMenu()
     {
-        core::ui::combo("Time", m_period, periods);
-        core::ui::combo("Weather", m_weather, weathers);
+        core::ui::combo("时间", m_period, periods);
+        core::ui::combo("天气", m_weather, weathers);
     }
 
     void TimeOfDay::onTick(float)

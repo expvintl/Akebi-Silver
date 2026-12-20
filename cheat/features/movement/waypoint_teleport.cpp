@@ -13,9 +13,9 @@ namespace cheat::features
     WaypointTeleport::WaypointTeleport(Teleport& teleport)
         : Feature(
               {.id = "waypoint_teleport",
-               .name = "Waypoint Teleport",
+               .name = "传送点传送",
                .section = sections::teleport,
-               .description = "Visit loaded fast travel points on this map. Activation is manual.",
+               .description = "传送到此地图上已加载的快速旅行点。需手动激活。",
                .toggleable = false})
         , m_teleport(teleport)
     {
@@ -48,15 +48,15 @@ namespace cheat::features
 
     void WaypointTeleport::drawMenu()
     {
-        if (core::ui::actionButton("Nearest waypoint", m_nearest)) request({});
-        if (ImGui::Button("List waypoints", {-FLT_MIN, 0.0f}))
+        if (core::ui::actionButton("最近的传送点", m_nearest)) request({});
+        if (ImGui::Button("列出传送点", {-FLT_MIN, 0.0f}))
             core::features::post(
                 [this]
                 {
                     auto points = scan();
                     if (points.empty())
                         core::ui::notify::push(core::ui::notify::Type::info,
-                                               "No loaded waypoints nearby");
+                                               "附近没有已加载的传送点");
                     const std::scoped_lock lock(m_mutex);
                     m_points = std::move(points);
                 });
@@ -65,7 +65,7 @@ namespace cheat::features
         for (const auto& point : m_points)
         {
             ImGui::PushID(point.id);
-            const auto label = std::format("Waypoint {}   {:.0f} m", point.id, point.meters);
+            const auto label = std::format("传送点 {}   {:.0f} m", point.id, point.meters);
             if (ImGui::Selectable(label.c_str())) request(point);
             ImGui::PopID();
         }
@@ -92,11 +92,11 @@ namespace cheat::features
                 {
                     const std::scoped_lock lock(m_mutex);
                     m_points.clear();
-                    throw std::runtime_error(selected ? "Waypoint changed. Refresh the list."
-                                                      : "No loaded waypoints nearby");
+                    throw std::runtime_error(selected ? "传送点已改变，请刷新列表。"
+                                                      : "附近没有已加载的传送点");
                 }
                 m_teleport.teleportTo(found->location + SDK::FVector{0.0, 0.0, 100.0},
-                                      std::format("Waypoint {}", found->id));
+                                      std::format("传送点 {}", found->id));
             });
     }
 } // namespace cheat::features

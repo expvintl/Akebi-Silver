@@ -17,16 +17,16 @@ namespace cheat::features
     NoJumpCooldown::NoJumpCooldown()
         : Feature({
               .id = "no_jump_cooldown",
-              .name = "No Jump Cooldown",
+              .name = "跳跃无冷却",
               .section = sections::movement,
-              .description = "Jump again as soon as you land. Does not add mid-air jumps.",
+              .description = "落地后可立即再次跳跃。不会增加空中跳跃次数。",
           })
     {
     }
 
     void NoJumpCooldown::drawMenu()
     {
-        core::ui::toggle("Also grapple hook cooldown", m_grappleHook);
+        core::ui::toggle("同时清除钩爪冷却", m_grappleHook);
     }
 
     void NoJumpCooldown::onTick(float)

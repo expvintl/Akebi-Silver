@@ -46,18 +46,18 @@ namespace cheat::features
     NoClip::NoClip()
         : Feature({
               .id = "no_clip",
-              .name = "No Clip",
+              .name = "穿墙",
               .section = sections::movement,
-              .description = "Fly through walls. Space rises, Ctrl descends, Shift boosts.",
+              .description = "穿墙飞行。空格上升，Ctrl 下降，Shift 加速。",
           })
     {
     }
 
     void NoClip::drawMenu()
     {
-        core::ui::sliderFloat("Speed", m_speed, 100.0f, 10000.0f, "%.0f cm/s");
-        core::ui::sliderFloat("Shift boost", m_boost, 1.0f, 10.0f, "%.1fx");
-        core::ui::toggle("Disable collision", m_disableCollision);
+        core::ui::sliderFloat("速度", m_speed, 100.0f, 10000.0f, "%.0f cm/s");
+        core::ui::sliderFloat("Shift 加速", m_boost, 1.0f, 10.0f, "%.1fx");
+        core::ui::toggle("禁用碰撞", m_disableCollision);
     }
 
     void NoClip::onTick(float deltaSeconds)
@@ -72,7 +72,7 @@ namespace cheat::features
         {
             setEnabled(false);
             core::ui::notify::push(core::ui::notify::Type::warning,
-                                   "No Clip turned off while riding");
+                                   "骑乘时已关闭穿墙");
             return;
         }
 

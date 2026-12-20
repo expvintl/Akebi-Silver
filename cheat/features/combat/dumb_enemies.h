@@ -13,9 +13,9 @@ namespace cheat::features
         DumbEnemies()
             : Feature({
                   .id = "dumb_enemies",
-                  .name = "Dumb Enemies",
+                  .name = "敌人变傻",
                   .section = sections::combat,
-                  .description = "Disables group AI in fights started after you enable it.",
+                  .description = "在你启用后开始的战斗中禁用群体 AI。",
               })
         {
         }

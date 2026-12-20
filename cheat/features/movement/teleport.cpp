@@ -33,7 +33,7 @@ namespace cheat::features
         SDK::USPRoleManagerSystem& roleManager()
         {
             auto* roleManager = sdk::getSystem<SDK::USPRoleManagerSystem>();
-            if (!roleManager) throw std::runtime_error("No player character");
+            if (!roleManager) throw std::runtime_error("没有玩家角色");
             return *roleManager;
         }
 
@@ -93,8 +93,8 @@ namespace cheat::features
             json.at("location").size() != 3 ||
             (json.contains("rotation") &&
              (!json.at("rotation").is_array() || json.at("rotation").size() != 4)))
-            throw std::invalid_argument("Invalid position format");
-        p.name = json.value("name", std::string("Position"));
+            throw std::invalid_argument("位置格式无效");
+        p.name = json.value("name", std::string("位置"));
         p.mapId = json.at("mapId").get<std::int64_t>();
         p.location = json.at("location").get<std::array<double, 3>>();
         p.rotation = json.value("rotation", std::array<double, 4>{0, 0, 0, 1});
@@ -102,16 +102,16 @@ namespace cheat::features
             !std::ranges::all_of(p.location, [](double v) { return std::isfinite(v); }) ||
             !std::ranges::all_of(p.rotation,
                                  [](double v) { return std::isfinite(v) && std::abs(v) <= 1.001; }))
-            throw std::invalid_argument("Invalid position data");
+            throw std::invalid_argument("位置数据无效");
     }
 
     Teleport::Teleport()
         : Feature({
               .id = "teleport",
-              .name = "Teleport",
+              .name = "传送",
               .section = sections::teleport,
               .configSection = sections::movement,
-              .description = "Save and revisit locations on this map. Dismounts first.",
+              .description = "保存并重温此地图上的位置。会先下坐骑。",
               .toggleable = false,
           })
     {
@@ -125,45 +125,45 @@ namespace cheat::features
         const auto map = m_map.load();
         if (core::config::changedOnDisk())
         {
-            ImGui::TextWrapped("Profile file changed. Autosave and routes are paused. Reload "
-                               "discards unsaved changes to the entire profile.");
-            if (ImGui::Button("Reload profile"))
+            ImGui::TextWrapped("配置文件已更改，自动保存和路线已暂停。重新加载会"
+                               "丢弃整个配置文件中未保存的更改。");
+            if (ImGui::Button("重新加载配置"))
             {
                 if (!core::config::reloadProfile())
                     core::ui::notify::push(core::ui::notify::Type::error,
-                                           "Invalid or missing profile. Current positions kept.");
+                                           "配置无效或缺失，已保留当前位置。");
                 return;
             }
         }
         if (map > 0)
-            ImGui::TextDisabled("Map %lld", static_cast<long long>(map));
+            ImGui::TextDisabled("地图 %lld", static_cast<long long>(map));
         else
-            ImGui::TextDisabled("Waiting for map");
+            ImGui::TextDisabled("等待地图");
         ImGui::SameLine();
-        ImGui::Checkbox("Show other maps", &m_allMaps);
+        ImGui::Checkbox("显示其他地图", &m_allMaps);
 
-        constexpr const char* saveLabel = ICON_FA_LOCATION_DOT "  Save";
+        constexpr const char* saveLabel = ICON_FA_LOCATION_DOT "  保存";
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - iconButtonWidth(saveLabel) -
                                 style.ItemSpacing.x);
-        ImGui::InputTextWithHint("##name", "Position name", &m_nameInput);
+        ImGui::InputTextWithHint("##name", "位置名称", &m_nameInput);
         ImGui::SameLine();
         ImGui::BeginDisabled(!map);
         if (core::ui::accentButton(saveLabel))
         {
             std::string name = m_nameInput.empty()
-                                   ? std::format("Position {}", positions.size() + 1)
+                                   ? std::format("位置 {}", positions.size() + 1)
                                    : std::exchange(m_nameInput, {});
             core::features::post([this, name = std::move(name)] { saveCurrent(name); });
             m_filter.clear();
         }
         ImGui::EndDisabled();
 
-        if (positions.empty()) ImGui::TextDisabled("No saved positions");
+        if (positions.empty()) ImGui::TextDisabled("没有已保存的位置");
 
         if (!positions.empty())
         {
             ImGui::SetNextItemWidth(-FLT_MIN);
-            ImGui::InputTextWithHint("##filter", "Search saved positions", &m_filter);
+            ImGui::InputTextWithHint("##filter", "搜索已保存的位置", &m_filter);
         }
         const float buttonsWidth = iconButtonWidth(ICON_FA_COPY) + style.ItemSpacing.x +
                                    iconButtonWidth(ICON_FA_LOCATION_ARROW) +
@@ -210,7 +210,7 @@ namespace cheat::features
                                                     position.location[1],
                                                     position.location[2])
                                             .c_str());
-            ImGui::SetItemTooltip("Copy coordinates");
+            ImGui::SetItemTooltip("复制坐标");
             ImGui::SameLine();
             ImGui::BeginDisabled(!local);
             if (ImGui::Button(ICON_FA_LOCATION_ARROW))
@@ -220,16 +220,16 @@ namespace cheat::features
                         if (std::ranges::count(m_positions.get(), position)) request(position);
                     });
             ImGui::EndDisabled();
-            ImGui::SetItemTooltip("%s", local ? "Teleport" : "Saved on another map");
+            ImGui::SetItemTooltip("%s", local ? "传送" : "已保存在其他地图");
             ImGui::SameLine();
             if (ImGui::Button(ICON_FA_ELLIPSIS))
             {
                 m_selected = position;
                 m_rename = position.name;
-                ImGui::OpenPopup("position");
+                ImGui::OpenPopup("位置");
             }
-            ImGui::SetItemTooltip("Edit route or delete");
-            if (ImGui::BeginPopup("position"))
+            ImGui::SetItemTooltip("编辑路线或删除");
+            if (ImGui::BeginPopup("位置"))
             {
                 if (!m_selected || *m_selected != position)
                     ImGui::CloseCurrentPopup();
@@ -237,7 +237,7 @@ namespace cheat::features
                 {
                     ImGui::SetNextItemWidth(170.0f);
                     ImGui::InputText("##rename", &m_rename);
-                    if (ImGui::MenuItem("Rename",
+                    if (ImGui::MenuItem("重命名",
                                         nullptr,
                                         false,
                                         !m_rename.empty() && m_rename != position.name))
@@ -247,20 +247,20 @@ namespace cheat::features
                             {
                                 auto saved = m_positions.get();
                                 if (i >= saved.size() || saved[i] != position)
-                                    throw std::runtime_error("Position changed");
+                                    throw std::runtime_error("位置已更改");
                                 saved[i].name = name;
                                 m_positions.set(std::move(saved));
                             });
                     }
-                    if (ImGui::MenuItem("Load coordinates", nullptr, false, local))
+                    if (ImGui::MenuItem("加载坐标", nullptr, false, local))
                         m_coordinates = position.location;
-                    if (ImGui::MenuItem("Move earlier", nullptr, false, local))
+                    if (ImGui::MenuItem("上移", nullptr, false, local))
                         core::features::post([this, i, position] { edit(i, position, -1); });
-                    if (ImGui::MenuItem("Move later", nullptr, false, local))
+                    if (ImGui::MenuItem("下移", nullptr, false, local))
                         core::features::post([this, i, position] { edit(i, position, 1); });
-                    if (ImGui::BeginMenu("Delete"))
+                    if (ImGui::BeginMenu("删除"))
                     {
-                        if (ImGui::MenuItem("Confirm delete"))
+                        if (ImGui::MenuItem("确认删除"))
                             core::features::post([this, i, position] { edit(i, position, 0); });
                         ImGui::EndMenu();
                     }
@@ -270,9 +270,9 @@ namespace cheat::features
             ImGui::PopID();
         }
 
-        if (!matched && !positions.empty()) ImGui::TextDisabled("No matching positions");
+        if (!matched && !positions.empty()) ImGui::TextDisabled("没有匹配的位置");
 
-        constexpr const char* goLabel = ICON_FA_LOCATION_ARROW "  Go";
+        constexpr const char* goLabel = ICON_FA_LOCATION_ARROW "  前往";
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - iconButtonWidth(goLabel) -
                                 style.ItemSpacing.x);
         ImGui::InputScalarN("##coordinates",
@@ -282,14 +282,14 @@ namespace cheat::features
                             nullptr,
                             nullptr,
                             "%.0f");
-        ImGui::SetItemTooltip("X, Y, Z on the current map");
+        ImGui::SetItemTooltip("当前地图上的 X, Y, Z");
         ImGui::SameLine();
         if (ImGui::Button(goLabel))
             core::features::post([this, at = m_coordinates]
-                                 { teleportTo({at[0], at[1], at[2]}, "Coordinates"); });
+                                 { teleportTo({at[0], at[1], at[2]}, "坐标"); });
 
         ImGui::BeginDisabled(!m_hasUndo);
-        if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Undo last teleport", {-FLT_MIN, 0.0f}))
+        if (ImGui::Button(ICON_FA_ROTATE_LEFT "  撤销上次传送", {-FLT_MIN, 0.0f}))
         {
             core::features::post(
                 [this]
@@ -305,10 +305,10 @@ namespace cheat::features
         std::vector<SavedPosition> positions = m_positions.get();
         auto& roles = roleManager();
         if (!currentMapId() || !roles.Ca_GetCurrentCharacter())
-            throw std::runtime_error("Waiting for the player and map");
+            throw std::runtime_error("正在等待玩家和地图");
         auto saved = toSaved(std::move(name), roles);
         if (std::ranges::find(positions, saved) != positions.end())
-            throw std::runtime_error("Position already saved");
+            throw std::runtime_error("位置已保存");
         positions.push_back(std::move(saved));
         m_positions.set(std::move(positions));
     }
@@ -317,7 +317,7 @@ namespace cheat::features
     {
         auto positions = m_positions.get();
         if (index >= positions.size() || positions[index] != expected)
-            throw std::runtime_error("List changed. Select the position again.");
+            throw std::runtime_error("列表已改变，请重新选择位置。");
         if (!direction)
             positions.erase(positions.begin() + index);
         else
@@ -352,10 +352,10 @@ namespace cheat::features
     {
         if (!std::ranges::all_of(target.location,
                                  [](double value) { return std::isfinite(value); }))
-            throw std::runtime_error("Invalid teleport coordinates");
-        if (m_pending) throw std::runtime_error("Teleport already in progress");
+            throw std::runtime_error("传送坐标无效");
+        if (m_pending) throw std::runtime_error("传送正在进行");
         if (target.mapId <= 0 || esp::mapOf(target.mapId) != esp::mapOf(currentMapId()))
-            throw std::runtime_error(std::format("'{}' was saved on another map", target.name));
+            throw std::runtime_error(std::format("'{}' 保存在另一张地图上", target.name));
         m_pending = std::move(target);
         m_pendingSeconds = 0.0f;
         m_heldSeconds = 0.0f;
@@ -382,7 +382,7 @@ namespace cheat::features
             m_pendingSeconds > (m_moved ? dismountTimeout + maxHoldSeconds : dismountTimeout))
         {
             m_pending.reset();
-            core::ui::notify::push(core::ui::notify::Type::error, "Teleport interrupted");
+            core::ui::notify::push(core::ui::notify::Type::error, "传送已中断");
             return;
         }
 
@@ -396,7 +396,7 @@ namespace cheat::features
 
         if (!m_moved)
         {
-            m_undo = toSaved("Undo", *roleManager);
+            m_undo = toSaved("撤销", *roleManager);
             m_hasUndo = true;
             m_moved = true;
         }

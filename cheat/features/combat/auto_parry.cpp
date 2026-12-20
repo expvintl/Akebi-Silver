@@ -89,10 +89,10 @@ namespace cheat::features
 
     AutoParry::AutoParry()
         : Feature({.id = "auto_parry",
-                   .name = "Auto Parry",
+                   .name = "自动招架",
                    .section = sections::combat,
-                   .description = "Blocks when an enemy's parry cue appears, so the hit lands in "
-                                  "the block. Attacks without a cue are not parried."})
+                   .description = "当敌人出现招架提示时进行格挡，使攻击落在"
+                                  "格挡上。没有提示的攻击不会招架。"})
     {
     }
 

@@ -13,11 +13,11 @@ namespace cheat::features
     TeleportRoute::TeleportRoute(Teleport& teleport)
         : Feature({
               .id = "teleport_route",
-              .name = "Teleport Route",
+              .name = "传送路线",
               .section = sections::teleport,
               .configSection = sections::movement,
               .description =
-                  "Visit saved stops in order. Combat pauses the route. Editing stops ends it.",
+                  "按顺序访问已保存的站点。战斗会暂停路线，编辑站点会结束路线。",
           })
         , m_teleport(teleport)
     {
@@ -25,10 +25,10 @@ namespace cheat::features
 
     void TeleportRoute::drawMenu()
     {
-        core::ui::sliderFloat("Wait at each stop", m_wait, 1.0f, 60.0f, "%.0f s");
-        core::ui::toggle("Loop", m_loop);
-        if (core::ui::actionButton(ICON_FA_FORWARD_STEP "  Next stop", m_nextKey)) postStep(1);
-        if (core::ui::actionButton(ICON_FA_BACKWARD_STEP "  Previous stop", m_previousKey))
+        core::ui::sliderFloat("每站停留", m_wait, 1.0f, 60.0f, "%.0f s");
+        core::ui::toggle("循环", m_loop);
+        if (core::ui::actionButton(ICON_FA_FORWARD_STEP "  下一站", m_nextKey)) postStep(1);
+        if (core::ui::actionButton(ICON_FA_BACKWARD_STEP "  上一站", m_previousKey))
             postStep(-1);
     }
 
@@ -84,7 +84,7 @@ namespace cheat::features
             if (isEnabled())
             {
                 core::ui::notify::push(core::ui::notify::Type::warning,
-                                       "Route changed. Start again to use the new stops.");
+                                       "路线已改变，请重新开始以使用新站点。");
                 setEnabled(false);
                 return false;
             }
@@ -93,7 +93,7 @@ namespace cheat::features
         if (count == 0)
         {
             core::ui::notify::push(core::ui::notify::Type::warning,
-                                   "Teleport Route: no saved positions on this map");
+                                   "传送路线：此地图没有已保存的位置");
             return false;
         }
 
@@ -103,7 +103,7 @@ namespace cheat::features
             if (!m_loop)
             {
                 core::ui::notify::push(core::ui::notify::Type::info,
-                                       "Teleport Route: end of the route");
+                                       "传送路线：到达路线终点");
                 return false;
             }
             next = next < 0 ? count - 1 : 0;

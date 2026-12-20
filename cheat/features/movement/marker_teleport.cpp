@@ -29,10 +29,10 @@ namespace cheat::features
     MarkerTeleport::MarkerTeleport(Teleport& teleport)
         : Feature({
               .id = "marker_teleport",
-              .name = "Marker Teleport",
+              .name = "标记传送",
               .section = sections::teleport,
               .configSection = sections::movement,
-              .description = "Jump to a visible marker on this map.",
+              .description = "跳到当前地图上可见的标记。",
               .toggleable = false,
           })
         , m_teleport(teleport)
@@ -41,10 +41,10 @@ namespace cheat::features
 
     void MarkerTeleport::drawMenu()
     {
-        if (core::ui::actionButton(ICON_FA_LOCATION_ARROW "  Teleport to tracked quest",
+        if (core::ui::actionButton(ICON_FA_LOCATION_ARROW "  传送到追踪的任务",
                                    m_questKey))
             goToQuest();
-        if (ImGui::Button(ICON_FA_ROTATE "  List markers", {-FLT_MIN, 0.0f}))
+        if (ImGui::Button(ICON_FA_ROTATE "  列出标记", {-FLT_MIN, 0.0f}))
             core::features::post([this] { refresh(); });
 
         const std::scoped_lock lock(m_mutex);
@@ -68,7 +68,7 @@ namespace cheat::features
                             });
                         if (it == m_markers.end())
                             throw std::runtime_error(
-                                "Marker moved or disappeared. Select it again.");
+                                "标记已移动或消失，请重新选择。");
                         goTo(*it);
                     });
             ImGui::SameLine();
@@ -134,7 +134,7 @@ namespace cheat::features
                     goTo(*quest);
                 else
                     core::ui::notify::push(core::ui::notify::Type::warning,
-                                           "No tracked quest marker on screen");
+                                           "屏幕上没有追踪的任务标记");
             });
     }
 

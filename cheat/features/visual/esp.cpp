@@ -138,8 +138,8 @@ namespace cheat::features
                 return;
             }
             tier = monster->tier;
-            label = tier >= bossTier    ? monster->name + " [Boss]"
-                    : tier == eliteTier ? monster->name + " [Elite]"
+            label = tier >= bossTier    ? monster->name + " [首领]"
+                    : tier == eliteTier ? monster->name + " [精英]"
                                         : monster->name;
         }
 
@@ -175,10 +175,10 @@ namespace cheat::features
     Esp::Esp()
         : Feature({
               .id = "esp",
-              .name = "Overlay markers",
+              .name = "悬浮标记",
               .section = sections::esp,
               .configSection = sections::visual,
-              .description = "Choose which markers appear and how they look.",
+              .description = "选择显示哪些标记以及它们的外观。",
           })
     {
     }
@@ -194,12 +194,12 @@ namespace cheat::features
                                   (wide ? ImGuiTableFlags_BordersInnerV : 0)))
         {
             ImGui::TableNextColumn();
-            ImGui::SeparatorText("World filters");
+            ImGui::SeparatorText("世界过滤");
             const bool showClear = m_filter.IsActive();
             ImGui::SetNextItemWidth(
                 showClear ? -ImGui::GetFrameHeight() - ImGui::GetStyle().ItemSpacing.x : -FLT_MIN);
             ImGui::InputTextWithHint("##filter",
-                                     "Filter categories",
+                                     "筛选类别",
                                      m_filter.InputBuf,
                                      IM_ARRAYSIZE(m_filter.InputBuf));
             if (ImGui::IsItemEdited()) m_filter.Build();
@@ -207,7 +207,7 @@ namespace cheat::features
             {
                 ImGui::SameLine();
                 if (ImGui::Button("x##clear", {ImGui::GetFrameHeight(), 0})) m_filter.Clear();
-                ImGui::SetItemTooltip("Clear filter");
+                ImGui::SetItemTooltip("清除过滤");
             }
             bool found = false;
             for (CategorySetting& category : m_categories)
@@ -216,26 +216,26 @@ namespace cheat::features
                 categoryRow(category);
                 found = true;
             }
-            if (!found) ImGui::TextDisabled("No matching categories");
+            if (!found) ImGui::TextDisabled("没有匹配的类别");
             ImGui::Separator();
-            core::ui::toggle("Hide opened and collected", m_hideCollected);
+            core::ui::toggle("隐藏已打开和已收集", m_hideCollected);
 
             ImGui::TableNextColumn();
-            ImGui::SeparatorText("Display");
-            core::ui::sliderFloat("Max distance", m_maxDistance, 10.0f, 1000.0f, "%.0f m");
-            core::ui::toggle("Names", m_showNames);
-            core::ui::toggle("Distance", m_showDistance);
+            ImGui::SeparatorText("显示");
+            core::ui::sliderFloat("最大距离", m_maxDistance, 10.0f, 1000.0f, "%.0f m");
+            core::ui::toggle("名称", m_showNames);
+            core::ui::toggle("距离", m_showDistance);
             const bool labels = m_showNames || m_showDistance;
             if (labels)
             {
-                core::ui::sliderInt("Label size", m_textSize, 12, 32, "%d px");
-                core::ui::toggle("Label background", m_labelBackground);
+                core::ui::sliderInt("标签大小", m_textSize, 12, 32, "%d px");
+                core::ui::toggle("标签背景", m_labelBackground);
             }
-            core::ui::toggle("Lines", m_lines);
+            core::ui::toggle("连线", m_lines);
             if (m_lines)
-                core::ui::sliderFloat("Line thickness", m_lineWidth, 1.0f, 6.0f, "%.1f px");
-            core::ui::toggle("Boxes", m_boxes);
-            if (m_boxes) core::ui::sliderFloat("Box thickness", m_boxWidth, 1.0f, 6.0f, "%.1f px");
+                core::ui::sliderFloat("线宽", m_lineWidth, 1.0f, 6.0f, "%.1f px");
+            core::ui::toggle("方框", m_boxes);
+            if (m_boxes) core::ui::sliderFloat("方框线宽", m_boxWidth, 1.0f, 6.0f, "%.1f px");
 
             const float fontSize = static_cast<float>(std::clamp(m_textSize.get(), 12, 32));
             const ImVec2 start = ImGui::GetCursorScreenPos();
@@ -272,23 +272,23 @@ namespace cheat::features
                 }
             }
 
-            ImGui::SeparatorText("Monsters");
-            core::ui::toggle("Overworld monsters", m_overworldMonsters);
-            core::ui::toggle("Battle monsters", m_battleMonsters);
+            ImGui::SeparatorText("怪物");
+            core::ui::toggle("大世界怪物", m_overworldMonsters);
+            core::ui::toggle("战斗怪物", m_battleMonsters);
             static constexpr std::array<const char*, 3> tiers{
-                "All", "Elites and bosses", "Bosses only"};
-            core::ui::combo("Tiers", m_minimumTier, tiers);
-            core::ui::colorEdit("Normal", m_monsterColor);
-            core::ui::colorEdit("Elite", m_eliteColor);
-            core::ui::colorEdit("Boss", m_bossColor);
+                "全部", "精英与首领", "仅首领"};
+            core::ui::combo("等级", m_minimumTier, tiers);
+            core::ui::colorEdit("普通", m_monsterColor);
+            core::ui::colorEdit("精英", m_eliteColor);
+            core::ui::colorEdit("首领", m_bossColor);
             ImGui::EndTable();
         }
         ImGui::PopStyleVar(2);
         static constexpr std::array<const char*, 4> states{
-            "Enable ESP to load names.",
-            "Loading in-game names...",
-            "In-game names loaded.",
-            "Using internal names.",
+            "启用 ESP 以加载名称。",
+            "正在加载游戏内名称...",
+            "游戏内名称已加载。",
+            "使用内部名称。",
         };
         ImGui::TextDisabled("%s", states[static_cast<std::size_t>(m_names->state())]);
     }
@@ -532,7 +532,7 @@ namespace cheat::features
         }
         // Trackables have an avatar but no battle monster, so the tables hold no name for them.
         if (trackable)
-            entity.label = "Tracking Target";
+            entity.label = "追踪目标";
         else
             labelMonster(entity.label, entity.tier, label, patrolType ? patrolType : cluster);
 
@@ -552,7 +552,7 @@ namespace cheat::features
                                      : std::string("none"),
                  patrolType,
                  otherType,
-                 label || trackable ? entity.label : std::string("no match"));
+                 label || trackable ? entity.label : std::string("无匹配"));
     }
 
     void Esp::addBattleMonsters(const View& view, const Settings& settings, const esp::Names* names)
@@ -612,7 +612,7 @@ namespace cheat::features
                      entity.label,
                      bound.point   ? std::format("world point {}", bound.point->id)
                      : bound.exact ? std::string("entry")
-                                   : std::string("shared entry"),
+                                   : std::string("共享条目"),
                      state,
                      hidden);
         }

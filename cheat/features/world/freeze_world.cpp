@@ -31,9 +31,9 @@ namespace cheat::features
     FreezeWorld::FreezeWorld()
         : Feature({
               .id = "freeze_world",
-              .name = "Freeze World",
+              .name = "冻结世界",
               .section = sections::world,
-              .description = "Stops everything except you while out of combat.",
+              .description = "非战斗状态下冻结除你以外的一切。",
           })
     {
     }

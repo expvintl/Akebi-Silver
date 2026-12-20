@@ -62,20 +62,20 @@ namespace cheat::features
     FreeCamera::FreeCamera()
         : Feature({
               .id = "free_camera",
-              .name = "Free Camera",
+              .name = "自由相机",
               .section = sections::visual,
-              .description = "Detach the camera and fly it. WASD moves, Space rises, Ctrl "
-                             "descends, Shift boosts. The game gets no input while it is on.",
+              .description = "分离相机并自由飞行。WASD 移动，空格上升，Ctrl "
+                             "下降，Shift 加速。开启时游戏不会收到输入。",
           })
     {
     }
 
     void FreeCamera::drawMenu()
     {
-        core::ui::sliderFloat("Speed", m_speed, 100.0f, 10000.0f, "%.0f cm/s");
-        core::ui::sliderFloat("Shift boost", m_boost, 1.0f, 10.0f, "%.1fx");
-        core::ui::sliderFloat("Look sensitivity", m_sensitivity, 0.02f, 0.5f, "%.2f deg/px");
-        core::ui::sliderFloat("Look smoothing", m_smoothing, 0.0f, 0.3f, "%.2f s");
+        core::ui::sliderFloat("速度", m_speed, 100.0f, 10000.0f, "%.0f cm/s");
+        core::ui::sliderFloat("Shift 加速", m_boost, 1.0f, 10.0f, "%.1fx");
+        core::ui::sliderFloat("视角灵敏度", m_sensitivity, 0.02f, 0.5f, "%.2f deg/px");
+        core::ui::sliderFloat("视角平滑", m_smoothing, 0.0f, 0.3f, "%.2f s");
     }
 
     void FreeCamera::onTick(float deltaSeconds)

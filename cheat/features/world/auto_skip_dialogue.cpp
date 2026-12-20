@@ -16,16 +16,16 @@ namespace cheat::features
     AutoSkipDialogue::AutoSkipDialogue()
         : Feature({
               .id = "auto_skip_dialogue",
-              .name = "Auto Skip Dialogue",
+              .name = "自动跳过对话",
               .section = sections::world,
-              .description = "Advances dialogue and stops at choices.",
+              .description = "推进对话，遇到选项时停止。",
           })
     {
     }
 
     void AutoSkipDialogue::drawMenu()
     {
-        core::ui::sliderFloat("Interval", m_interval, 0.05f, 1.0f, "%.2f s");
+        core::ui::sliderFloat("间隔", m_interval, 0.05f, 1.0f, "%.2f s");
     }
 
     void AutoSkipDialogue::onTick(float)

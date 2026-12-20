@@ -20,7 +20,7 @@ namespace cheat::features
         private:
         core::Field<float> m_multiplier{configPath("multiplier"), 2.0f};
 
-        AttributeBoost m_attack{"Damage Multiplier", SDK::ESPAttributeType::ATK};
+        AttributeBoost m_attack{"伤害倍率", SDK::ESPAttributeType::ATK};
     };
 
 } // namespace cheat::features

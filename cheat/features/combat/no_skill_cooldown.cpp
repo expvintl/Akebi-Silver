@@ -32,9 +32,9 @@ namespace cheat::features
     NoSkillCooldown::NoSkillCooldown()
         : Feature({
               .id = "no_skill_cooldown",
-              .name = "No Skill Cooldown",
+              .name = "技能无冷却",
               .section = sections::combat,
-              .description = "Refills skill charges and energy in combat. Ultimates are separate.",
+              .description = "战斗中补满技能次数和能量。大招另行处理。",
           })
     {
     }

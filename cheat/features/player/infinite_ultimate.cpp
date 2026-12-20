@@ -10,9 +10,9 @@ namespace cheat::features
     InfiniteUltimate::InfiniteUltimate()
         : Feature({
               .id = "infinite_ultimate",
-              .name = "Infinite Ultimate",
+              .name = "大招无限",
               .section = sections::player,
-              .description = "Refills your ultimate during combat.",
+              .description = "战斗中补满大招。",
           })
     {
     }

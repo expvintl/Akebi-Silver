@@ -27,29 +27,29 @@ namespace cheat::features
     LootTeleport::LootTeleport(Teleport& teleport)
         : Feature({
               .id = "loot_teleport",
-              .name = "Loot Teleport",
+              .name = "资源传送",
               .section = sections::teleport,
               .configSection = sections::movement,
-              .description = "Visit the nearest unvisited loot spot. Use Undo to return.",
+              .description = "传送到最近的未访问资源点。可用“撤销”返回。",
               .toggleable = false,
           })
         , m_teleport(teleport)
         , m_targets{{
-              {ICON_FA_GEM "  Nearest chest or safe",
+              {ICON_FA_GEM "  最近的宝箱或保险箱",
                esp::ObjectCategory::chest,
                {configPath("chest_key"), {}, [this] { request(esp::ObjectCategory::chest); }}},
-              {ICON_FA_BOX_OPEN "  Nearest crate or package",
+              {ICON_FA_BOX_OPEN "  最近的木箱或包裹",
                esp::ObjectCategory::crate,
                {configPath("crate_key"), {}, [this] { request(esp::ObjectCategory::crate); }}},
-              {ICON_FA_LEAF "  Nearest material",
+              {ICON_FA_LEAF "  最近的材料",
                esp::ObjectCategory::material,
                {configPath("material_key"),
                 {},
                 [this] { request(esp::ObjectCategory::material); }}},
-              {ICON_FA_UTENSILS "  Nearest food or gift",
+              {ICON_FA_UTENSILS "  最近的食物或礼物",
                esp::ObjectCategory::food,
                {configPath("food_key"), {}, [this] { request(esp::ObjectCategory::food); }}},
-              {ICON_FA_SCROLL "  Nearest collectible",
+              {ICON_FA_SCROLL "  最近的收集品",
                esp::ObjectCategory::collectible,
                {configPath("collectible_key"),
                 {},
@@ -65,8 +65,8 @@ namespace cheat::features
             if (core::ui::actionButton(target.label, target.key)) request(target.category);
         }
         ImGui::Spacing();
-        ImGui::TextDisabled("%d visited this session", static_cast<int>(m_visitedCount.load()));
-        if (core::ui::accentButton(ICON_FA_ROTATE_LEFT "  Forget visited"))
+        ImGui::TextDisabled("本次会话已访问 %d 处", static_cast<int>(m_visitedCount.load()));
+        if (core::ui::accentButton(ICON_FA_ROTATE_LEFT "  清除已访问"))
         {
             core::features::post(
                 [this]
@@ -96,7 +96,7 @@ namespace cheat::features
         if (m_teleport.isTravelling())
         {
             m_pending.reset();
-            notify::push(notify::Type::warning, "Teleport already in progress");
+            notify::push(notify::Type::warning, "传送正在进行");
             return;
         }
         const auto* roleManager = sdk::getSystem<SDK::USPRoleManagerSystem>();

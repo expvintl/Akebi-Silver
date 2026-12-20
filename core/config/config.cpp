@@ -101,7 +101,7 @@ namespace core::config
             if (!g_changed.exchange(true))
                 ui::notify::push(
                     ui::notify::Type::warning,
-                    "Profile changed on disk. Autosave paused. Reload or save as a new profile.");
+                    "磁盘上的方案已更改。自动保存已暂停。请重新加载或另存为新方案。");
             return false;
         }
 

@@ -2,6 +2,8 @@
 
 #include "core/ui/theme.h"
 
+#include "core/log.h"
+
 #include <fonts/fa_solid_900.h>
 #include <fonts/roboto_medium.h>
 
@@ -13,6 +15,22 @@ namespace core::ui::theme
         ImVec4 toVec4(ImU32 color)
         {
             return ImGui::ColorConvertU32ToFloat4(color);
+        }
+
+        // The UI is translated to Simplified Chinese, so a CJK face has to be merged into every
+        // font. Windows 11 ships Microsoft YaHei (and fallbacks); nothing is copied with the DLL.
+        std::string chineseFontPath()
+        {
+            char windows[MAX_PATH]{};
+            const UINT length = GetWindowsDirectoryA(windows, MAX_PATH);
+            if (!length || length >= MAX_PATH) return {};
+            const std::string directory = std::string(windows) + "/Fonts/";
+            for (const char* name : {"msyh.ttc", "msyh.ttf", "simhei.ttf", "simsun.ttc"})
+            {
+                const std::string path = directory + name;
+                if (GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES) return path;
+            }
+            return {};
         }
 
     } // namespace
@@ -131,6 +149,18 @@ namespace core::ui::theme
                                               baseFontSize * 0.9f,
                                               &iconConfig);
 
+        const std::string chineseFont = chineseFontPath();
+        if (chineseFont.empty())
+            LOG_WARNING("No Chinese font found in the Windows font directory; Chinese text may "
+                        "not render");
+        else
+        {
+            ImFontConfig chineseConfig;
+            chineseConfig.MergeMode = true;
+            chineseConfig.PixelSnapH = true;
+            fonts->AddFontFromFileTTF(chineseFont.c_str(), baseFontSize, &chineseConfig);
+        }
+
         // Use a true bold face for the wordmark and page headings when available.
         // PushFont(nullptr, size) falls back to the embedded face on minimal installs.
         headingFont = nullptr;
@@ -140,7 +170,16 @@ namespace core::ui::theme
         {
             const std::string path = std::string(windows) + "/Fonts/segoeuib.ttf";
             if (GetFileAttributesA(path.c_str()) != INVALID_FILE_ATTRIBUTES)
+            {
                 headingFont = fonts->AddFontFromFileTTF(path.c_str(), logoFontSize);
+                if (headingFont && !chineseFont.empty())
+                {
+                    ImFontConfig chineseConfig;
+                    chineseConfig.MergeMode = true;
+                    chineseConfig.PixelSnapH = true;
+                    fonts->AddFontFromFileTTF(chineseFont.c_str(), logoFontSize, &chineseConfig);
+                }
+            }
         }
     }
 

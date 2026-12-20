@@ -95,23 +95,23 @@ namespace cheat::features
     AutoLoot::AutoLoot()
         : Feature({
               .id = "auto_loot",
-              .name = "Auto Loot",
+              .name = "自动拾取",
               .section = sections::world,
-              .description = "Takes nearby loot on foot. The categories match the overlay markers.",
+              .description = "徒步时拾取附近的战利品。类别与悬浮标记一致。",
           })
     {
     }
 
     void AutoLoot::drawMenu()
     {
-        core::ui::toggle("Chests", m_chests);
-        ImGui::SetItemTooltip("Safes and postboxes stay manual.");
-        core::ui::toggle("Crates and packages", m_crates);
-        core::ui::toggle("Food and gifts", m_food);
-        core::ui::toggle("Materials", m_materials);
-        core::ui::toggle("Collectibles", m_collectibles);
-        ImGui::SetItemTooltip("Records, paintings and the like. Books and letters stay manual.");
-        core::ui::toggle("Loot drops", m_drops);
+        core::ui::toggle("宝箱", m_chests);
+        ImGui::SetItemTooltip("保险箱和邮筒仍需手动。");
+        core::ui::toggle("木箱和包裹", m_crates);
+        core::ui::toggle("食物和礼物", m_food);
+        core::ui::toggle("材料", m_materials);
+        core::ui::toggle("收集品", m_collectibles);
+        ImGui::SetItemTooltip("记录、画作等。书籍和信件仍需手动。");
+        core::ui::toggle("掉落物", m_drops);
     }
 
     bool AutoLoot::wants(esp::ObjectCategory category) const

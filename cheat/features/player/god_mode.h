@@ -12,9 +12,9 @@ namespace cheat::features
         GodMode()
             : Feature({
                   .id = "god_mode",
-                  .name = "God Mode",
+                  .name = "无敌模式",
                   .section = sections::player,
-                  .description = "Prevents damage to your active character.",
+                  .description = "使当前角色免疫伤害。",
               })
         {
         }
@@ -33,7 +33,7 @@ namespace cheat::features
         }
 
         private:
-        BodyStateHold m_invincible{"God Mode",
+        BodyStateHold m_invincible{"无敌模式",
                                    SDK::ECharacterBodyState::Invincible,
                                    &SDK::USPNPCDebugSystem::ExecuteSetPlayerInvincible};
     };

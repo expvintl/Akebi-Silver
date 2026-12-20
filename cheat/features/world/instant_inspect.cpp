@@ -127,9 +127,9 @@ namespace cheat::features
     InstantInspect::InstantInspect()
         : Feature({
               .id = "instant_inspect",
-              .name = "Instant Inspect",
+              .name = "瞬间调查",
               .section = sections::world,
-              .description = "Completes each inspection as soon as it starts.",
+              .description = "调查一开始就立即完成。",
           })
     {
     }

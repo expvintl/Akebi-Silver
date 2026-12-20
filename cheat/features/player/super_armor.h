@@ -12,9 +12,9 @@ namespace cheat::features
         SuperArmor()
             : Feature({
                   .id = "super_armor",
-                  .name = "Super Armor",
+                  .name = "霸体",
                   .section = sections::player,
-                  .description = "Prevents stagger and knockdowns.",
+                  .description = "免疫硬直和击倒。",
               })
         {
         }
@@ -33,7 +33,7 @@ namespace cheat::features
         }
 
         private:
-        BodyStateHold m_superArmor{"Super Armor",
+        BodyStateHold m_superArmor{"霸体",
                                    SDK::ECharacterBodyState::SuperArmor,
                                    &SDK::USPNPCDebugSystem::ExecuteSetPlayerSuperArmor};
     };

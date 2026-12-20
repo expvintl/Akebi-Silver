@@ -30,22 +30,22 @@ namespace cheat::features
     FpsUnlock::FpsUnlock()
         : Feature({
               .id = "fps_unlock",
-              .name = "FPS Unlock",
+              .name = "帧率解锁",
               .section = sections::visual,
-              .description = "Sets the frame rate cap. V-Sync still limits it.",
+              .description = "设置帧率上限。垂直同步仍会限制帧率。",
           })
     {
     }
 
     void FpsUnlock::drawMenu()
     {
-        core::ui::sliderInt("Limit", m_limit, 0, maxLimit, m_limit == 0 ? "Unlimited" : "%d FPS");
+        core::ui::sliderInt("上限", m_limit, 0, maxLimit, m_limit == 0 ? "不限" : "%d FPS");
     }
 
     std::string FpsUnlock::statusText() const
     {
         const int limit = m_limit;
-        return limit == 0 ? "FPS unlimited" : std::format("FPS {}", limit);
+        return limit == 0 ? "帧率无限制" : std::format("FPS {}", limit);
     }
 
     void FpsUnlock::onTick(float)

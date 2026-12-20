@@ -89,7 +89,7 @@ namespace core::ui::notify
                 { return now - toast.created >= std::chrono::duration<float>(lifetime); });
             toasts = g_toasts;
         }
-        if (layout.editing) toasts = {{Type::info, "Notifications", now}};
+        if (layout.editing) toasts = {{Type::info, "通知", now}};
         if (toasts.empty()) return {};
 
         const float fontSize = settings::notificationTextSize();

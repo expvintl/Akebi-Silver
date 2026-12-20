@@ -38,10 +38,10 @@ namespace cheat::features
     BattleActions::BattleActions()
         : Feature({
               .id = "battle_actions",
-              .name = "Battle Actions",
+              .name = "战斗操作",
               .section = sections::combat,
-              .description = "Kill or stun nearby enemies once, or add a team revive. The server "
-                             "may reject kills.",
+              .description = "对附近敌人执行一次击杀或眩晕，或为全队添加复活。服务器"
+                             "可能会拒绝击杀。",
               .toggleable = false,
           })
     {
@@ -49,28 +49,28 @@ namespace cheat::features
 
     void BattleActions::drawMenu()
     {
-        if (core::ui::actionButton(ICON_FA_SKULL "  Kill all monsters", m_killKey)) killAll();
-        if (core::ui::actionButton(ICON_FA_BOLT "  Stun all monsters", m_stunKey)) stunAll();
-        if (core::ui::actionButton(ICON_FA_HEART_PULSE "  Add team revive", m_reviveKey))
+        if (core::ui::actionButton(ICON_FA_SKULL "  击杀全部怪物", m_killKey)) killAll();
+        if (core::ui::actionButton(ICON_FA_BOLT "  眩晕全部怪物", m_stunKey)) stunAll();
+        if (core::ui::actionButton(ICON_FA_HEART_PULSE "  全队复活", m_reviveKey))
             addRevive();
     }
 
     void BattleActions::killAll()
     {
-        runOn<SDK::USPBattleMonsterSystem>("Kill all monsters",
+        runOn<SDK::USPBattleMonsterSystem>("击杀全部怪物",
                                            [](auto& system) { system.KillAllCachedMonsters(); });
     }
 
     void BattleActions::stunAll()
     {
-        runOn<SDK::USPMonsterManageSystem>("Stun all monsters",
+        runOn<SDK::USPMonsterManageSystem>("眩晕全部怪物",
                                            [](auto& system) { system.K2_Debug_StunToLimit(); });
     }
 
     void BattleActions::addRevive()
     {
         runOn<SDK::USPTeamResourcesManager>(
-            "Add team revive",
+            "全队复活",
             [](auto& system) { system.AddRebirthTeamParam(1, reviveHealthPercent); });
     }
 

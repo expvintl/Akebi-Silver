@@ -12,9 +12,9 @@ namespace cheat::features
         InfiniteStamina()
             : Feature({
                   .id = "infinite_stamina",
-                  .name = "Infinite Stamina",
+                  .name = "耐力无限",
                   .section = sections::player,
-                  .description = "Keeps your team's stamina full.",
+                  .description = "保持全队耐力为满。",
               })
         {
         }

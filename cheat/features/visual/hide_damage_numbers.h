@@ -13,9 +13,9 @@ namespace cheat::features
         HideDamageNumbers()
             : Feature({
                   .id = "hide_damage_numbers",
-                  .name = "Hide Damage Numbers",
+                  .name = "隐藏伤害数字",
                   .section = sections::visual,
-                  .description = "Hides floating damage and healing values.",
+                  .description = "隐藏飘浮的伤害和治疗数字。",
               })
         {
         }

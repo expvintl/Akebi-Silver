@@ -10,17 +10,17 @@ namespace cheat::features
     GameSpeed::GameSpeed()
         : Feature({
               .id = "game_speed",
-              .name = "Game Speed",
+              .name = "游戏速度",
               .section = sections::world,
-              .description = "Changes game speed. Pauses in combat by default.",
+              .description = "修改游戏速度。默认在战斗中暂停。",
           })
     {
     }
 
     void GameSpeed::drawMenu()
     {
-        core::ui::sliderFloat("Speed", m_speed, 0.1f, 5.0f, "%.2fx");
-        core::ui::toggle("Pause in combat", m_pauseInFight);
+        core::ui::sliderFloat("速度", m_speed, 0.1f, 5.0f, "%.2fx");
+        core::ui::toggle("战斗中暂停", m_pauseInFight);
     }
 
     std::string GameSpeed::statusText() const

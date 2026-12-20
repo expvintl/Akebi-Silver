@@ -45,7 +45,7 @@ namespace core::ui::overlay
                                 feature->statusText()});
             }
             if (rows.empty() && layout.editing)
-                rows.push_back({ICON_FA_LAYER_GROUP, "Active features"});
+                rows.push_back({ICON_FA_LAYER_GROUP, "已启用功能"});
             if (rows.empty()) return;
 
             const float pad = std::round(size * 0.85f);
@@ -72,7 +72,7 @@ namespace core::ui::overlay
             list.AddText(
                 {pos.x + pad, centerY - size * 0.5f}, theme::accentHovered, ICON_FA_LAYER_GROUP);
             ImGui::PushFont(theme::headingFont, size);
-            list.AddText({pos.x + labelX, centerY - size * 0.5f}, theme::text, "Active");
+            list.AddText({pos.x + labelX, centerY - size * 0.5f}, theme::text, "已启用");
             const float countWidth =
                 ImMax(size + 10.0f, ImGui::CalcTextSize(count.c_str()).x + 14.0f);
             const float right = end.x - pad;
@@ -101,7 +101,7 @@ namespace core::ui::overlay
             if (overflow)
                 list.AddText({pos.x + labelX, y},
                              theme::textMuted,
-                             std::format("+{} more", rows.size() - visible).c_str());
+                             std::format("还有 {} 个", rows.size() - visible).c_str());
             ImGui::PopFont();
         }
 
@@ -200,12 +200,12 @@ namespace core::ui::overlay
                     "##layout-tools", nullptr, editorFlags | ImGuiWindowFlags_AlwaysAutoResize))
             {
                 ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(theme::textMuted),
-                                   ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT "   Drag panels to move them");
-                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  Reset")) g_draft = {};
+                                   ICON_FA_ARROWS_UP_DOWN_LEFT_RIGHT "   拖动面板以移动");
+                if (ImGui::Button(ICON_FA_ROTATE_LEFT "  重置")) g_draft = {};
                 ImGui::SameLine();
-                if (ImGui::Button("Cancel")) g_editing = false;
+                if (ImGui::Button("取消")) g_editing = false;
                 ImGui::SameLine();
-                if (accentButton(ICON_FA_LOCK "  Save & lock"))
+                if (accentButton(ICON_FA_LOCK "  保存并锁定"))
                 {
                     settings::setOverlayPositions(g_draft);
                     g_editing = false;

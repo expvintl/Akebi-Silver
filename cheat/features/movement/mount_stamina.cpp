@@ -37,9 +37,9 @@ namespace cheat::features
     MountStamina::MountStamina()
         : Feature({
               .id = "mount_stamina",
-              .name = "Infinite Mount Stamina",
+              .name = "坐骑耐力无限",
               .section = sections::movement,
-              .description = "Removes sprint and flight costs while riding. Recovery stays normal.",
+              .description = "骑乘时不再消耗冲刺和飞行耐力。恢复速度不变。",
           })
     {
     }

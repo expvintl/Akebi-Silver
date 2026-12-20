@@ -51,27 +51,27 @@ namespace cheat
         using core::features::add;
         using core::features::addSection;
 
-        addSection({.id = sections::player, .name = "Player", .icon = ICON_FA_USER});
+        addSection({.id = sections::player, .name = "玩家", .icon = ICON_FA_USER});
         add<features::GodMode>();
         add<features::InfiniteStamina>();
         add<features::InfiniteUltimate>();
         add<features::InfiniteReactorEnergy>();
         add<features::SuperArmor>();
 
-        addSection({.id = sections::movement, .name = "Movement", .icon = ICON_FA_PERSON_RUNNING});
+        addSection({.id = sections::movement, .name = "移动", .icon = ICON_FA_PERSON_RUNNING});
         add<features::NoClip>();
         add<features::NoWorldBoundary>();
         add<features::PlayerSpeed>();
         add<features::MountStamina>();
 
-        addSection({.id = sections::teleport, .name = "Teleport", .icon = ICON_FA_LOCATION_DOT});
+        addSection({.id = sections::teleport, .name = "传送", .icon = ICON_FA_LOCATION_DOT});
         features::Teleport& teleport = add<features::Teleport>();
         add<features::TeleportRoute>(teleport);
         add<features::MarkerTeleport>(teleport);
         add<features::WaypointTeleport>(teleport);
         add<features::LootTeleport>(teleport);
 
-        addSection({.id = sections::combat, .name = "Combat", .icon = ICON_FA_HAND_FIST});
+        addSection({.id = sections::combat, .name = "战斗", .icon = ICON_FA_HAND_FIST});
         add<features::BattleActions>();
         add<features::NoSkillCooldown>();
         add<features::DamageMultiplier>();
@@ -81,7 +81,7 @@ namespace cheat
         add<features::EnemyVacuum>();
         add<features::DumbEnemies>();
 
-        addSection({.id = sections::world, .name = "World", .icon = ICON_FA_EARTH_AMERICAS});
+        addSection({.id = sections::world, .name = "世界", .icon = ICON_FA_EARTH_AMERICAS});
         add<features::GameSpeed>();
         add<features::FreezeWorld>();
         add<features::InstantInspect>();
@@ -96,7 +96,7 @@ namespace cheat
         addSection({.id = sections::esp, .name = "ESP", .icon = ICON_FA_CROSSHAIRS});
         add<features::Esp>();
 
-        addSection({.id = sections::visual, .name = "Visual", .icon = ICON_FA_EYE});
+        addSection({.id = sections::visual, .name = "视觉", .icon = ICON_FA_EYE});
         add<features::UidText>();
         add<features::CameraFov>();
         add<features::FreeCamera>();

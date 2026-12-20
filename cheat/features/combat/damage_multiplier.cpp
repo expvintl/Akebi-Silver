@@ -31,21 +31,21 @@ namespace cheat::features
     DamageMultiplier::DamageMultiplier()
         : Feature({
               .id = "damage_multiplier",
-              .name = "Damage Multiplier",
+              .name = "伤害倍率",
               .section = sections::combat,
-              .description = "Scales party attack. The server may reject high damage.",
+              .description = "按倍率放大全队攻击。服务器可能拒绝过高伤害。",
           })
     {
     }
 
     void DamageMultiplier::drawMenu()
     {
-        core::ui::sliderFloat("Multiplier", m_multiplier, 1.0f, 20.0f, "%.1fx");
+        core::ui::sliderFloat("倍率", m_multiplier, 1.0f, 20.0f, "%.1fx");
     }
 
     std::string DamageMultiplier::statusText() const
     {
-        return std::format("Damage {:.1f}x", m_multiplier.get());
+        return std::format("伤害 {:.1f}x", m_multiplier.get());
     }
 
     void DamageMultiplier::onEnable()

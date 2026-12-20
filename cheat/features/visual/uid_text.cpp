@@ -37,9 +37,9 @@ namespace cheat::features
 
     UidText::UidText()
         : Feature({.id = "uid_text",
-                   .name = "Custom UID Text",
+                   .name = "自定义 UID 文本",
                    .section = sections::visual,
-                   .description = "Changes the HUD label only. Clear to restore your UID."})
+                   .description = "仅修改 HUD 显示的文本。清空可恢复原 UID。"})
     {
     }
 
@@ -47,24 +47,24 @@ namespace cheat::features
     {
         auto text = m_text.get();
         const float clearWidth =
-            ImGui::CalcTextSize("Clear").x + 2 * ImGui::GetStyle().FramePadding.x;
+            ImGui::CalcTextSize("清空").x + 2 * ImGui::GetStyle().FramePadding.x;
         ImGui::SetNextItemWidth(-clearWidth - ImGui::GetStyle().ItemSpacing.x);
-        if (ImGui::InputTextWithHint("##uid", "Custom text", &text)) m_text.set(text);
+        if (ImGui::InputTextWithHint("##uid", "自定义文本", &text)) m_text.set(text);
         ImGui::SameLine();
         ImGui::BeginDisabled(text.empty());
-        if (ImGui::Button("Clear")) m_text.set({});
+        if (ImGui::Button("清空")) m_text.set({});
         ImGui::EndDisabled();
         if (text.empty() || !isEnabled()) return;
         switch (m_status.load())
         {
         case Status::failed:
-            ImGui::TextDisabled("UID unavailable. Retrying...");
+            ImGui::TextDisabled("UID 不可用，重试中...");
             break;
         case Status::invalid:
-            ImGui::TextDisabled("Use valid text up to 1023 UTF-16 code units.");
+            ImGui::TextDisabled("有效文本最多 1023 个 UTF-16 码元。");
             break;
         case Status::waiting:
-            ImGui::TextDisabled("Waiting for the HUD...");
+            ImGui::TextDisabled("等待 HUD 中...");
             break;
         default:
             break;

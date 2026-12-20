@@ -69,11 +69,11 @@ namespace core
             switch (vk)
             {
             case VK_MBUTTON:
-                return "Mouse 3";
+                return "鼠标 3";
             case VK_XBUTTON1:
-                return "Mouse 4";
+                return "鼠标 4";
             case VK_XBUTTON2:
-                return "Mouse 5";
+                return "鼠标 5";
             default:
                 break;
             }
@@ -102,7 +102,7 @@ namespace core
 
     std::string Hotkey::toString() const
     {
-        if (empty()) return "None";
+        if (empty()) return "无";
         std::string result;
         if (ctrl) result += "Ctrl+";
         if (shift) result += "Shift+";

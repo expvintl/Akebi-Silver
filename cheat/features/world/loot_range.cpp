@@ -30,17 +30,17 @@ namespace cheat::features
 
     LootRange::LootRange()
         : Feature({.id = "loot_range",
-                   .name = "Loot Range",
+                   .name = "拾取范围",
                    .section = sections::world,
                    .description =
-                       "Extends reach for loot on foot. Other prompts stay at normal range."})
+                       "扩大步行时的拾取范围。其他交互提示保持正常范围。"})
     {
     }
 
     void LootRange::drawMenu()
     {
-        core::ui::sliderFloat("Loot radius", m_meters, minMeters, maxMeters, "%.1f m");
-        if (isEnabled()) ImGui::TextDisabled("Ready loot in range: %d", m_count.load());
+        core::ui::sliderFloat("拾取半径", m_meters, minMeters, maxMeters, "%.1f m");
+        if (isEnabled()) ImGui::TextDisabled("范围内可拾取：%d", m_count.load());
     }
 
     bool LootRange::isCollectable(SDK::AInteractingActor* actor)

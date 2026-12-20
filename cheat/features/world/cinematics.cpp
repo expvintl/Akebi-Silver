@@ -9,16 +9,16 @@ namespace cheat::features
 {
     Cinematics::Cinematics()
         : Feature({.id = "cinematics",
-                   .name = "Fast Cinematics",
+                   .name = "快速过场",
                    .section = sections::world,
-                   .description = "Jumps to video endings and speeds up scripted scenes."})
+                   .description = "跳到视频结尾并加速脚本场景。"})
     {
     }
 
     void Cinematics::drawMenu()
     {
-        core::ui::toggle("Skip scenario videos", m_video);
-        core::ui::sliderFloat("Scene speed", m_speed, 1.0f, 12.0f, "%.1fx");
+        core::ui::toggle("跳过剧情视频", m_video);
+        core::ui::sliderFloat("场景速度", m_speed, 1.0f, 12.0f, "%.1fx");
     }
 
     void Cinematics::restore()

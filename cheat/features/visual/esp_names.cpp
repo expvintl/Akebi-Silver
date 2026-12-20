@@ -111,7 +111,7 @@ namespace cheat::features::esp
              false,
              1810100102},
             {"CollectableDoor", ObjectCategory::other},
-            {"Collectable", ObjectCategory::material},
+            {"收集品", ObjectCategory::material},
             {"Teleporta", ObjectCategory::waypoint, "Fast Travel Point"},
             {"Checkpoint", ObjectCategory::waypoint, "Checkpoint"},
             {"CheckPoint", ObjectCategory::waypoint, "Checkpoint"},
@@ -130,8 +130,8 @@ namespace cheat::features::esp
                                                   "InteractableActor",
                                                   "InteractablePlotActor",
                                                   "Interactable",
-                                                  "Collectable",
-                                                  "Normal",
+                                                  "收集品",
+                                                  "普通",
                                                   "Creature",
                                                   "Ornaments",
                                                   "SM_Gen_Prop"})
@@ -582,7 +582,7 @@ namespace cheat::features::esp
                     ObjectClass object = classifyObject(label.actorClass);
                     if (std::string prompt = lookupText(object.textId); !prompt.empty())
                         object.name = std::move(prompt);
-                    if (object.name.empty()) object.name = "Collectable";
+                    if (object.name.empty()) object.name = "收集品";
                     // CollectionType 1 marks chests and containers, whatever the class is called.
                     const bool container = LuaReader::integer(row, "CollectionType") == 1;
                     label.category = container ? ObjectCategory::chest : object.category;
