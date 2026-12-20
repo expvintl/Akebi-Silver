@@ -1,0 +1,56 @@
+name: Build Artifact
+
+# Builds the DLL on every branch push and on demand, then uploads it as a workflow
+# artifact so a build can be downloaded without publishing a release.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: build-artifact-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          & $msbuild akebi-silver.sln /p:Configuration=Release /p:Platform=x64 /m /v:m /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "dist"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item bin\Release-x64\akebi-silver.dll $out
+          if (Test-Path bin\Release-x64\akebi-silver.pdb) { Copy-Item bin\Release-x64\akebi-silver.pdb $out }
+
+          # Hash the packaged files before SHA256SUMS.txt itself is written.
+          # Do not pipe through Select-Object here: the selected objects lose FullName.
+          $lines = foreach ($file in (Get-ChildItem $out -File))
+          {
+            $hash = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLower()
+            "{0}  {1}  {2} bytes" -f $hash, $file.Name, $file.Length
+          }
+          $lines | Set-Content -Encoding ascii (Join-Path $out "SHA256SUMS.txt")
+          $lines | Write-Host
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: akebi-silver-${{ github.sha }}
+          path: |
+            dist/akebi-silver.dll
+            dist/akebi-silver.pdb
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
