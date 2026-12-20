@@ -12,6 +12,8 @@ namespace sdk
 
         constexpr std::int32_t primaryActorTickOffset = 0x28;
 
+        bool g_layoutDiagnosticsShown = false;
+
         bool fail(std::string_view reason)
         {
             LOG_ERROR("SDK check failed: {}", reason);
@@ -43,35 +45,40 @@ namespace sdk
                 if (!primaryActorTick || primaryActorTick->Offset != primaryActorTickOffset)
                 {
                     // Diagnostics for a layout mismatch: show what the class really holds so the
-                    // dump can be checked against the running build.
-                    LOG_ERROR("Engine.Actor at {:p}: SuperStruct {:p}, Children {:p}, "
-                              "ChildProperties {:p}, PropertiesSize {:#x}",
-                              static_cast<const void*>(actor),
-                              static_cast<const void*>(actor->SuperStruct),
-                              static_cast<const void*>(actor->Children),
-                              static_cast<const void*>(actor->ChildProperties),
-                              actor->PropertiesSize);
-                    int shown = 0;
-                    for (const FField* field = actor->ChildProperties;
-                         field && shown < 64;
-                         field = field->Next, ++shown)
+                    // dump can be checked against the running build. The check is retried while
+                    // the engine loads, so only report the first mismatch.
+                    if (!g_layoutDiagnosticsShown)
                     {
-                        const auto* property = static_cast<const FProperty*>(field);
-                        LOG_ERROR("  field[{}] '{}' class '{}' offset {:#x} (ptr {:p})",
-                                  shown,
-                                  field->getName(),
-                                  field->getClassName(),
-                                  property->Offset,
-                                  static_cast<const void*>(field));
+                        g_layoutDiagnosticsShown = true;
+                        LOG_ERROR("Engine.Actor at {:p}: SuperStruct {:p}, Children {:p}, "
+                                  "ChildProperties {:p}, PropertiesSize {:#x}",
+                                  static_cast<const void*>(actor),
+                                  static_cast<const void*>(actor->SuperStruct),
+                                  static_cast<const void*>(actor->Children),
+                                  static_cast<const void*>(actor->ChildProperties),
+                                  actor->PropertiesSize);
+                        int shown = 0;
+                        for (const FField* field = actor->ChildProperties;
+                             field && shown < 64;
+                             field = field->Next, ++shown)
+                        {
+                            const auto* property = static_cast<const FProperty*>(field);
+                            LOG_ERROR("  field[{}] '{}' class '{}' offset {:#x} (ptr {:p})",
+                                      shown,
+                                      field->getName(),
+                                      field->getClassName(),
+                                      property->Offset,
+                                      static_cast<const void*>(field));
+                        }
+                        if (primaryActorTick)
+                            LOG_ERROR("PrimaryActorTick found with Offset {:#x} (expected {:#x})",
+                                      primaryActorTick->Offset,
+                                      primaryActorTickOffset);
+                        else
+                            LOG_ERROR("PrimaryActorTick not found in the Engine.Actor "
+                                      "ChildProperties chain ({} fields shown)",
+                                      shown);
                     }
-                    if (primaryActorTick)
-                        LOG_ERROR("PrimaryActorTick found with Offset {:#x} (expected {:#x})",
-                                  primaryActorTick->Offset,
-                                  primaryActorTickOffset);
-                    else
-                        LOG_ERROR("PrimaryActorTick not found in the Engine.Actor ChildProperties "
-                                  "chain ({} fields shown)",
-                                  shown);
                     return fail("Actor.PrimaryActorTick mismatch (UStruct::ChildProperties / "
                                 "FProperty::Offset)");
                 }

@@ -33,6 +33,7 @@ namespace sdk::globals
         const FNameEntryAllocator* g_names = nullptr;
         std::size_t g_processEventIndex = 0;
         void* g_processEvent = nullptr;
+        bool g_processEventDiagnosticsShown = false;
 
         std::uintptr_t rva(const void* address)
         {
@@ -281,31 +282,36 @@ namespace sdk::globals
         }
 
         // Diagnostics: a failed scan is usually a vtable layout or code-pattern mismatch, so
-        // report the object and every slot examined before the loop stopped.
-        LOG_ERROR("ProcessEvent scan failed: GObjects[0] '{}' at {:p}, vtable {:p} (+0x{:X}), "
-                  "{} executable slots scanned",
-                  object->getName(),
-                  static_cast<const void*>(object),
-                  static_cast<const void*>(object->VTable),
-                  rva(object->VTable),
-                  scanned);
-        for (std::size_t index = 0; index < scanned && index < 64; ++index)
+        // report the object and every slot examined before the loop stopped. The check is
+        // retried while the engine loads, so only report the first failed scan.
+        if (!g_processEventDiagnosticsShown)
         {
-            const std::uintptr_t function =
-                memory::read<std::uintptr_t>(vtable + index * sizeof(void*)).value_or(0);
-            const Region* region = regionOf(regions, function);
-            LOG_ERROR("  vt[{}] +0x{:X} {}",
-                      index,
-                      rva(reinterpret_cast<const void*>(function)),
-                      describeProcessEventCandidate(function, region->end - function));
-        }
-        if (scanned < maxVTableEntries)
-        {
-            const std::uintptr_t function =
-                memory::read<std::uintptr_t>(vtable + scanned * sizeof(void*)).value_or(0);
-            LOG_ERROR("  vt[{}] +0x{:X} is not an executable image address (scan stop)",
-                      scanned,
-                      rva(reinterpret_cast<const void*>(function)));
+            g_processEventDiagnosticsShown = true;
+            LOG_ERROR("ProcessEvent scan failed: GObjects[0] '{}' at {:p}, vtable {:p} (+0x{:X}), "
+                      "{} executable slots scanned",
+                      object->getName(),
+                      static_cast<const void*>(object),
+                      static_cast<const void*>(object->VTable),
+                      rva(object->VTable),
+                      scanned);
+            for (std::size_t index = 0; index < scanned && index < 64; ++index)
+            {
+                const std::uintptr_t function =
+                    memory::read<std::uintptr_t>(vtable + index * sizeof(void*)).value_or(0);
+                const Region* region = regionOf(regions, function);
+                LOG_ERROR("  vt[{}] +0x{:X} {}",
+                          index,
+                          rva(reinterpret_cast<const void*>(function)),
+                          describeProcessEventCandidate(function, region->end - function));
+            }
+            if (scanned < maxVTableEntries)
+            {
+                const std::uintptr_t function =
+                    memory::read<std::uintptr_t>(vtable + scanned * sizeof(void*)).value_or(0);
+                LOG_ERROR("  vt[{}] +0x{:X} is not an executable image address (scan stop)",
+                          scanned,
+                          rva(reinterpret_cast<const void*>(function)));
+            }
         }
         return false;
     }

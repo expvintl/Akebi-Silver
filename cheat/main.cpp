@@ -7,6 +7,8 @@
 #include "core/crash.h"
 #include "core/ui/notify.h"
 
+#include <thread>
+
 namespace cheat
 {
     namespace
@@ -37,7 +39,16 @@ namespace cheat
                 "Module is not in the loader list (manually mapped?); unload cannot free it");
 
         const HWND window = core::waitForWindow(L"UnrealWindow");
-        const bool sdkReady = sdk::initialize();
+
+        // The game window exists before the engine has finished linking its classes, so the
+        // SDK self-check can run against a half-loaded object array; retry until it passes.
+        bool sdkReady = false;
+        for (int attempt = 1; attempt <= 120 && !(sdkReady = sdk::initialize()); ++attempt)
+        {
+            if (attempt == 1 || attempt % 10 == 0)
+                LOG_INFO("SDK not ready yet (attempt {}/120); retrying in 1s", attempt);
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
 
         if (core::initialize(
                 {.window = window, .directory = directory, .registerFeatures = &registerFeatures}))
