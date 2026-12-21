@@ -6,6 +6,7 @@
 #include "core/input.h"
 #include "core/ui/menu.h"
 #include "core/ui/notify.h"
+#include "sdk/hooks.h"
 
 #include <cmath>
 #include <numbers>
@@ -17,6 +18,33 @@ namespace cheat::features
 
         constexpr double degreesToRadians = std::numbers::pi / 180.0;
         constexpr const wchar_t* debugCaller = L"AkebiSilverNoClip";
+
+        // Lua reads Vr_IsFalling through the reflected thunk and refuses interaction while it is
+        // true. Native callers bypass the thunk and keep the real value.
+        SDK::UFunction::FNativeFuncPtr s_isFalling = nullptr;
+
+        void reportNotFalling(void* context, void* stack, void* result)
+        {
+            s_isFalling(context, stack, result);
+            *static_cast<bool*>(result) = false;
+        }
+
+        void overrideFalling(bool enable)
+        {
+            SDK::UFunction* function = sdk::hooks::findFunction<SDK::USPRoleManagerSystem>(
+                "SPRoleManagerSystem", "Vr_IsFalling");
+            if (!function || !function->ExecFunction) return;
+            const bool installed = function->ExecFunction == &reportNotFalling;
+            if (enable && !installed)
+            {
+                s_isFalling = function->ExecFunction;
+                function->ExecFunction = &reportNotFalling;
+            }
+            else if (!enable && installed)
+            {
+                function->ExecFunction = s_isFalling;
+            }
+        }
 
         // One InputAction per key, so the move axis is the pawn's consumed world-space input
         // (camera-relative, analog), projected back onto the camera so pitch flies up or down.
@@ -48,7 +76,7 @@ namespace cheat::features
               .id = "no_clip",
               .name = "穿墙",
               .section = sections::movement,
-              .description = "穿墙飞行。空格上升，Ctrl 下降，Shift 加速。",
+              .description = "穿墙飞行。空格上升，Ctrl 下降，Shift 加速。飞行时无法骑乘。",
           })
     {
     }
@@ -77,7 +105,7 @@ namespace cheat::features
         }
 
         SDK::AActor* character = roleManager->Ca_GetCurrentCharacter();
-        if (!(m_character == character) && !attach(character)) return;
+        if (!(m_character == character) && !attach(*roleManager, character)) return;
         SDK::USPCommonMoveComponent* movement = m_movement.get();
         if (!movement)
         {
@@ -104,7 +132,7 @@ namespace cheat::features
         release();
     }
 
-    bool NoClip::attach(SDK::AActor* character)
+    bool NoClip::attach(SDK::USPRoleManagerSystem& roleManager, SDK::AActor* character)
     {
         release();
         auto* movement = sdk::findComponent<SDK::USPCommonMoveComponent>(character);
@@ -112,6 +140,11 @@ namespace cheat::features
         m_character = character;
         m_movement = movement;
         m_position = movement->GetCharacterFeetLocation();
+
+        // Space also summons the mount in mid-air, and riding ends the flight.
+        roleManager.SetVehicleForbidden(true, debugCaller);
+        m_ridingForbidden = true;
+        overrideFalling(true);
         return true;
     }
 
@@ -138,6 +171,13 @@ namespace cheat::features
         if (SDK::AActor* character = m_character.get(); character && m_collisionDisabled)
             character->SetActorEnableCollision(m_collisionWasEnabled);
         m_collisionDisabled = false;
+        if (m_ridingForbidden)
+        {
+            if (auto* roleManager = sdk::getSystem<SDK::USPRoleManagerSystem>())
+                roleManager->SetVehicleForbidden(false, debugCaller);
+            m_ridingForbidden = false;
+        }
+        overrideFalling(false);
         m_character = {};
         m_movement = {};
     }

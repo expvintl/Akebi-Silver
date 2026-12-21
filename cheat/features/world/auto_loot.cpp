@@ -2,7 +2,6 @@
 
 #include "cheat/features/world/auto_loot.h"
 
-#include "cheat/features/lua_modules.h"
 #include "cheat/features/register.h"
 #include "cheat/features/umg.h"
 #include "cheat/features/world/loot_range.h"
@@ -29,6 +28,14 @@ namespace cheat::features
         // SMC_BW_InteractingObject.ShowState.OutStart: the row is leaving the list.
         constexpr std::int64_t leavingState = 3;
         constexpr int systemLogLimit = 8;
+        constexpr auto absorbScanInterval = 500ms;
+        // SMC_BW_InteractingObject.AbsorbDistance: how far the Focus absorb reaches. Loot Range
+        // extends it.
+        constexpr double absorbReach = 700.0;
+        constexpr std::string_view stateFlowMap = "InterActingObjectStateMap";
+        // SMC_BW_InteractingObject.ConditionState
+        constexpr std::int64_t conditionActive = 2;
+        constexpr double conditionFinished = 3.0;
 
         struct PromptRow
         {
@@ -80,6 +87,38 @@ namespace cheat::features
             return row;
         }
 
+        bool isPrompt(std::int64_t condition)
+        {
+            using Type = SDK::EInteractingConditionType;
+            return condition == static_cast<std::int64_t>(Type::UIAction) ||
+                   condition == static_cast<std::int64_t>(Type::UIAction_Angle) ||
+                   condition == static_cast<std::int64_t>(Type::BoxUIAction);
+        }
+
+        // The condition an object waits on to start being absorbed, when its current state
+        // offers no prompt. 0 otherwise.
+        std::uintptr_t absorbCondition(std::uintptr_t stateFlowItem)
+        {
+            constexpr auto startAbsorbed =
+                static_cast<std::int64_t>(SDK::EInteractingConditionType::StartAbsorbed);
+            std::uintptr_t found = 0;
+            for (const lua::Entry& group :
+                 lua::entries(lua_modules::tableField(stateFlowItem, "CurrentConditionList")))
+            {
+                if (group.value.tag != lua::Tag::table) continue;
+                const std::vector<lua::Entry> conditions = lua::entries(group.value.object());
+                for (const lua::Entry& condition : conditions)
+                {
+                    const std::optional<std::int64_t> type = condition.key.integer();
+                    if (!type || condition.value.tag != lua::Tag::table) continue;
+                    if (isPrompt(*type)) return 0;
+                    if (*type == startAbsorbed && conditions.size() == 1)
+                        found = condition.value.object();
+                }
+            }
+            return found;
+        }
+
         const SDK::FInterActingObjectInfo* objectOf(const SDK::UInteractingObjectManager& objects,
                                                     std::int32_t instance)
         {
@@ -105,7 +144,7 @@ namespace cheat::features
     void AutoLoot::drawMenu()
     {
         core::ui::toggle("宝箱", m_chests);
-        ImGui::SetItemTooltip("保险箱和邮筒仍需手动。");
+        ImGui::SetItemTooltip("包含邮筒。组合保险箱属于自动解谜。");
         core::ui::toggle("木箱和包裹", m_crates);
         core::ui::toggle("食物和礼物", m_food);
         core::ui::toggle("材料", m_materials);
@@ -132,6 +171,59 @@ namespace cheat::features
             return m_drops;
         default:
             return false;
+        }
+    }
+
+    bool AutoLoot::takes(const SDK::FInterActingObjectInfo& info, const esp::Names& names) const
+    {
+        SDK::AInteractingActor* actor = info.InteractingObjectActor;
+        if (!actor || !actor->Class || !LootRange::isCollectable(actor)) return false;
+        const std::string className = actor->Class->GetName();
+        const esp::Interactable target = esp::describe(esp::classifyObject(className),
+                                                       className,
+                                                       actor->InteractingObjectTypeID,
+                                                       actor->K2_GetActorLocation(),
+                                                       &names);
+        if (!target.isLoot || !wants(target.category)) return false;
+        return !actor->bHidden && !actor->bInDestroyState && !names.isCollected(*actor) &&
+               info.InteractingObjectState != SDK::EInteractingObjectState::Closed;
+    }
+
+    // Postboxes and loot drops have no prompt: the Focus absorb takes them. The absorb only
+    // finishes the object's StartAbsorbed condition, which its own tick then acts on, so that
+    // condition is finished here and the rest of the flow is the game's.
+    void AutoLoot::absorb(Clock::time_point now, const SDK::FVector& origin,
+                          const SDK::UInteractingObjectManager& objects, const esp::Names& names)
+    {
+        if (now < m_absorbScan) return;
+        m_absorbScan = now + absorbScanInterval;
+
+        const double reach = std::max<double>(absorbReach, LootRange::reach());
+        std::vector<const SDK::AInteractingActor*> nearby;
+        for (const auto& entry : objects.InteractingObjectInfoMap)
+        {
+            const SDK::FInterActingObjectInfo& info = entry.Value();
+            const SDK::AInteractingActor* actor = info.InteractingObjectActor;
+            if (actor && (actor->K2_GetActorLocation() - origin).Magnitude() <= reach &&
+                takes(info, names))
+                nearby.push_back(actor);
+        }
+        if (nearby.empty()) return;
+
+        const std::uintptr_t system =
+            m_stateFlows.get(*m_lua, "InteractingObjectSubModule", "StateFlowSystem", stateFlowMap);
+        for (const lua::Entry& item : lua::entries(lua_modules::tableField(system, stateFlowMap)))
+        {
+            const std::optional<std::int64_t> instance = item.key.integer();
+            if (!instance || item.value.tag != lua::Tag::table) continue;
+            if (!std::ranges::contains(
+                    nearby, *instance, &SDK::AInteractingActor::InteractingObjectInstanceID))
+                continue;
+            const std::uintptr_t condition = absorbCondition(item.value.object());
+            if (!condition) continue;
+            const std::uintptr_t slot = lua::fieldSlot(condition, "ConditionState");
+            if (slot && lua::readSlot(slot).integer() == conditionActive)
+                lua::setNumber(slot, conditionFinished);
         }
     }
 
@@ -172,9 +264,8 @@ namespace cheat::features
         if (core::ui::menu::isOpen() || (GetAsyncKeyState('F') & 0x8000)) return;
         auto* roles = sdk::getSystem<SDK::USPRoleManagerSystem>();
         const auto* objects = sdk::getSystem<SDK::UInteractingObjectManager>();
-        if (!roles || !roles->Ca_GetCurrentCharacter() || !objects || roles->IsInFight() ||
-            roles->Vr_IsRidingState())
-            return;
+        const auto* player = roles ? roles->Ca_GetCurrentCharacter() : nullptr;
+        if (!player || !objects || roles->IsInFight() || roles->Vr_IsRidingState()) return;
         auto* filter = sdk::getSystem<SDK::UInputHubMessageFilterSystem>();
         if (!filter || filter->IsAbsorbingState) return;
         const auto mode = filter->GetSPInputStateForPlayControl();
@@ -183,9 +274,10 @@ namespace cheat::features
             return;
         const std::shared_ptr<const esp::Names> names = m_names->names();
         if (!names) return;
+        const auto now = Clock::now();
+        absorb(now, player->K2_GetActorLocation(), *objects, *names);
 
         // Only discovery walks all engine objects. Cached lists are read every tick.
-        const auto now = Clock::now();
         if (now >= m_widgetScan ||
             (!m_lists.empty() &&
              std::ranges::none_of(m_lists, [](const auto& panel) { return panel.get(); })))
@@ -247,20 +339,7 @@ namespace cheat::features
             const PromptRow& prompt = rows[static_cast<std::size_t>(i)];
             if (prompt.leaving) continue;
             const SDK::FInterActingObjectInfo* info = objectOf(*objects, prompt.instance);
-            SDK::AInteractingActor* actor = info ? info->InteractingObjectActor : nullptr;
-            if (!actor || !actor->Class || !LootRange::isCollectable(actor)) continue;
-
-            const std::string className = actor->Class->GetName();
-            const esp::Interactable target = esp::describe(esp::classifyObject(className),
-                                                           className,
-                                                           actor->InteractingObjectTypeID,
-                                                           actor->K2_GetActorLocation(),
-                                                           names.get());
-            if (!target.isLoot || !wants(target.category)) continue;
-            const bool taken = actor->bHidden || actor->bInDestroyState ||
-                               names->isCollected(*actor) ||
-                               info->InteractingObjectState == SDK::EInteractingObjectState::Closed;
-            if (taken) continue;
+            if (!info || !takes(*info, *names)) continue;
 
             const auto pressed = std::ranges::find(m_pressed, prompt.instance, &Press::instance);
             if (pressed != m_pressed.end() && now < pressed->retryAt) continue;
@@ -288,6 +367,7 @@ namespace cheat::features
         m_pressed.clear();
         m_nextPress = {};
         m_systemLogs = 0;
+        m_absorbScan = {};
     }
 
 } // namespace cheat::features

@@ -50,7 +50,7 @@ namespace cheat::features::esp
                                     std::int64_t textId)
         {
             return {.keyword = keyword,
-                    .category = ObjectCategory::chest,
+                    .category = ObjectCategory::puzzle,
                     .name = name,
                     .showsName = true,
                     .textId = textId,
@@ -67,8 +67,8 @@ namespace cheat::features::esp
             {"ChestLightPillarSuperRare", ObjectCategory::chest, "Super Rare Chest", true},
             {"ChestLightPillarRare", ObjectCategory::chest, "Rare Chest", true},
             {"SkyChesh", ObjectCategory::chest, "Sky Chest", true},
-            manual("MailBox", "Postbox", 1810100106),
-            manual("SafeBox", "Safe", 1831300007),
+            {"MailBox", ObjectCategory::chest, "Postbox", true, 1810100106},
+            {"SafeBox", ObjectCategory::chest, "Safe", true, 1831300007},
             manual("SteelSafe", "Safe", 1831300007),
             {"Puzzle", ObjectCategory::puzzle},
             {"ConnectWire", ObjectCategory::puzzle},
@@ -119,6 +119,29 @@ namespace cheat::features::esp
             {"rukou", ObjectCategory::waypoint, "Entrance"},
             {"Repeatable", ObjectCategory::waypoint},
             {"NPC", ObjectCategory::npc},
+        };
+
+        struct FolderRule
+        {
+            std::string_view folder;
+            ObjectCategory category = ObjectCategory::other;
+        };
+
+        // Folders of /Game/InteractableObjectActor, for classes no name rule matches.
+        constexpr FolderRule folderRules[] = {
+            {"/Puzzle/", ObjectCategory::puzzle},
+            {"/LockPicking/", ObjectCategory::puzzle},
+            {"/SpecialMove/", ObjectCategory::traversal},
+            {"/NPC/", ObjectCategory::npc},
+            {"/Checkpoint/", ObjectCategory::waypoint},
+            {"/TeleportationPoint/", ObjectCategory::waypoint},
+            {"/Destination/", ObjectCategory::waypoint},
+            {"/Research/", ObjectCategory::clue},
+            {"/InspectAlternateLight/", ObjectCategory::clue},
+            {"/Observe/", ObjectCategory::clue},
+            {"/WantedPoster/", ObjectCategory::clue},
+            {"/Message/", ObjectCategory::clue},
+            {"/MindPalace/", ObjectCategory::clue},
         };
 
         // "BP_InteractableActorCollectableNormal_FireParasol01_C" -> "Fire Parasol".
@@ -360,7 +383,7 @@ namespace cheat::features::esp
 
     } // namespace
 
-    ObjectClass classifyObject(std::string_view className)
+    ObjectClass classifyObject(std::string_view className, std::string_view packagePath)
     {
         for (const FamilyRule& rule : familyRules)
         {
@@ -373,6 +396,11 @@ namespace cheat::features::esp
                 .isLore = rule.isLore,
                 .isManual = rule.isManual,
             };
+        }
+        for (const FolderRule& rule : folderRules)
+        {
+            if (packagePath.find(rule.folder) != std::string_view::npos)
+                return {.category = rule.category, .name = readableName(className)};
         }
         return {.name = readableName(className)};
     }
@@ -784,7 +812,7 @@ namespace cheat::features::esp
         if (names) result.bound = names->bind(className, entryId, location);
         if (const CollectionLabel* collection = result.bound.collection)
         {
-            result.category = collection->category;
+            if (!type.isManual) result.category = collection->category;
             result.label = result.bound.exact ? collection->label : collection->name;
         }
         result.isLoot = !type.isLore && !type.isManual && isLootCategory(result.category);

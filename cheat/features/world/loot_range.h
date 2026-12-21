@@ -14,6 +14,11 @@ namespace cheat::features
         void onTick(float) override;
         void onDisable() override;
         static bool isCollectable(SDK::AInteractingActor* actor);
+        // Centimetres while the feature runs, 0 otherwise. Game thread only.
+        static float reach()
+        {
+            return s_reach;
+        }
 
         private:
         struct Distance
@@ -52,7 +57,7 @@ namespace cheat::features
         sdk::WeakObject<SDK::UInteractingObjectManager> m_manager;
         std::unordered_map<SDK::AInteractingActor*, Pickup> m_pickups;
         std::atomic<int> m_count{0};
-        float m_reach{};
+        static inline float s_reach{};
         int m_logged{}, m_checked{};
     };
 } // namespace cheat::features

@@ -46,7 +46,7 @@
 
 | Feature | What it does |
 | --- | --- |
-| **No Clip** | Fly with optional collision removal. Use <kbd>Space</kbd> to rise, <kbd>Ctrl</kbd> to descend and <kbd>Shift</kbd> to boost. |
+| **No Clip** | Fly with optional collision removal. Use <kbd>Space</kbd> to rise, <kbd>Ctrl</kbd> to descend and <kbd>Shift</kbd> to boost. You can interact and loot while flying; mounting is blocked until it is turned off. |
 | **No World Boundary** | Turn off the invisible walls at the edge of the map. |
 | **Player Speed** | Adjust movement speed and choose whether it applies in combat. Switch pace to apply a change. |
 | **Infinite Mount Stamina** | Removes sprint and flight costs while riding. Stamina recovers normally. |
@@ -81,21 +81,21 @@
 | **Game Speed** | Change the game speed. The adjustment pauses in combat by default. |
 | **Freeze World** | Stop everything except you while out of combat. |
 | **Instant Inspect** | Complete inspections as soon as they begin. |
-| **Auto Puzzle** | Show safe combinations, align lockpicks and guide Wallborne Maze balls. Adjust **Safe code size** from 20 to 64 px (default 36 px). Enter codes and turn locks manually. |
+| **Auto Puzzle** | Pick locks, open safes, guide Wallborne Maze balls and complete puzzles that follow the game's rule sets, such as wire loops. Each kind has its own toggle. Safe combinations are also shown; adjust **Safe code size** from 20 to 64 px (default 36 px). |
 | **Auto Skip Dialogue** | Advance dialogue at a configurable interval and stop at choices. |
 | **Auto Skip Story** | Skip a story segment and confirm its summary. |
 | **Fast Cinematics** | Jump to the end of videos and speed up scripted scenes. |
 | **Loot Range** | Set the pickup radius to 3–100 metres for loot. |
-| **Auto Loot** | Take nearby loot on foot. Choose chests, crates and packages, food and gifts, materials, collectibles or loot drops; the categories match the overlay markers. Safes, postboxes, books and letters stay manual. |
+| **Auto Loot** | Take nearby loot on foot. Choose chests, crates and packages, food and gifts, materials, collectibles or loot drops; the categories match the overlay markers. Safe boxes and postboxes count as chests. Postboxes and loot drops are absorbed without the Focus ability, within 7 metres or the Loot Range radius when that is on. Combination safes belong to Auto Puzzle; books and letters stay manual. |
 | **Time of Day** | Set the time and weather outside scripted scenes. |
 
 ### ESP
 
 **Overlay markers** can show names, distances, lines and boxes. Adjust label size (12–32 px), add a dark label background, and set line and box thickness independently (1–6 px). The sample marker previews changes as you make them.
 
-Set a maximum distance, hide opened or collected items, and choose a color for each category.
+Set a maximum distance, hide opened, collected or solved objects, and choose a color for each category.
 
-- **World filters** cover chests and safes, crates and packages, materials, food and gifts, collectibles and lore, drops, puzzles, waypoints, NPCs and other interactables.
+- **World filters** cover chests and postboxes, crates and packages, materials, food and gifts, collectibles and lore, drops, puzzles and safes, waypoints, NPCs, rails and hooks, clues and notices, and other interactables. Objects without a name rule are sorted by the game's own content folders.
 - **Monster filters** separate overworld and battle enemies. Show all tiers, elites and bosses, or bosses only.
 
 ESP filters change what you see. Auto Loot has its own toggles for the same loot categories.

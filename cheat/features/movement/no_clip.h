@@ -15,7 +15,7 @@ namespace cheat::features
         void onDisable() override;
 
         private:
-        bool attach(SDK::AActor* character);
+        bool attach(SDK::USPRoleManagerSystem& roleManager, SDK::AActor* character);
         void updateCollision();
         void release();
 
@@ -28,6 +28,7 @@ namespace cheat::features
         SDK::FVector m_position;
         bool m_collisionWasEnabled = true;
         bool m_collisionDisabled = false;
+        bool m_ridingForbidden = false;
     };
 
 } // namespace cheat::features

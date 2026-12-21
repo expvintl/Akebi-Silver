@@ -150,9 +150,9 @@ namespace cheat::features
         m_names->update();
         const std::shared_ptr<const esp::Names> names = m_names->names();
         const float reach = reachCm(m_meters.get());
-        if (reach != m_reach)
+        if (reach != s_reach)
         {
-            m_reach = reach;
+            s_reach = reach;
             LOG_INFO("Loot Range: enabled at {:.1f} m", reach / 100.0f);
             m_logged = m_checked = 0;
         }
@@ -274,6 +274,6 @@ namespace cheat::features
         m_classes.clear();
         m_manager = {};
         m_count = 0;
-        m_reach = 0;
+        s_reach = 0;
     }
 } // namespace cheat::features

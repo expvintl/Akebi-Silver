@@ -1,7 +1,9 @@
 #pragma once
 
+#include "cheat/features/lua_state.h"
 #include "sdk/lua.h"
 
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <initializer_list>
@@ -60,5 +62,30 @@ namespace cheat::features::lua_modules
         }
         return 0;
     }
+
+    // A system of a sub-module, found once and kept while it still holds the member that
+    // identifies it. A failed search is not repeated for a few seconds.
+    class System
+    {
+        public:
+        std::uintptr_t get(LuaState& lua, std::string_view subModule, std::string_view system,
+                           std::string_view member)
+        {
+            if (m_table && tableField(m_table, member)) return m_table;
+            m_table = 0;
+            const auto now = std::chrono::steady_clock::now();
+            if (now < m_nextSearch) return 0;
+            m_nextSearch = now + std::chrono::seconds(5);
+            lua.request();
+            if (lua.status() != LuaState::Status::found) return 0;
+            m_table =
+                follow(findSubModules(lua.get(), subModule), {subModule, "SubSystems", system});
+            return m_table;
+        }
+
+        private:
+        std::uintptr_t m_table = 0;
+        std::chrono::steady_clock::time_point m_nextSearch{};
+    };
 
 } // namespace cheat::features::lua_modules

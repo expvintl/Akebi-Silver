@@ -52,9 +52,11 @@ namespace cheat::features::esp
         puzzle,
         waypoint,
         npc,
+        traversal,
+        clue,
         other,
     };
-    inline constexpr std::size_t objectCategoryCount = 10;
+    inline constexpr std::size_t objectCategoryCount = 12;
 
     // The categories a player takes something from.
     constexpr bool isLootCategory(ObjectCategory category)
@@ -82,12 +84,13 @@ namespace cheat::features::esp
         // c_en ID of the name on the interaction prompt, where one is known.
         std::int64_t textId = 0;
         bool isLore = false;
-        // Opens a panel that needs the player, such as a safe's combination.
+        // Guarded by a puzzle, such as a safe's combination: never loot, whatever it holds.
         bool isManual = false;
     };
 
-    // Category and readable name from an interactable's Blueprint class name alone.
-    ObjectClass classifyObject(std::string_view className);
+    // Category and readable name from an interactable's Blueprint class name. The class's
+    // package path sorts classes no name rule knows by the game's own content folders.
+    ObjectClass classifyObject(std::string_view className, std::string_view packagePath = {});
 
     struct CollectionLabel
     {

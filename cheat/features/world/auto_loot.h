@@ -1,6 +1,6 @@
 #pragma once
 
-#include "cheat/features/lua_state.h"
+#include "cheat/features/lua_modules.h"
 #include "cheat/features/visual/esp_names.h"
 
 #include <cppsdk/SDK/UMG_BigWorld_InteractingObject_MultiList_classes.hpp>
@@ -14,7 +14,8 @@ namespace cheat::features
 {
 
     // Presses the interaction prompt of nearby loot. Each prompt row is tied to its object through
-    // the Lua system that fills the list, so the prompt's text is never compared.
+    // the Lua system that fills the list, so the prompt's text is never compared. Loot the game
+    // opens through the Focus absorb has no prompt and is absorbed instead.
     class AutoLoot final : public core::Feature
     {
         public:
@@ -35,6 +36,9 @@ namespace cheat::features
         };
 
         bool wants(esp::ObjectCategory category) const;
+        bool takes(const SDK::FInterActingObjectInfo& info, const esp::Names& names) const;
+        void absorb(Clock::time_point now, const SDK::FVector& origin,
+                    const SDK::UInteractingObjectManager& objects, const esp::Names& names);
         std::uintptr_t promptSystem(Clock::time_point now);
 
         core::Field<bool> m_chests{configPath("chests"), false};
@@ -58,6 +62,8 @@ namespace cheat::features
         std::vector<Press> m_pressed;
         Clock::time_point m_nextPress;
         int m_systemLogs = 0;
+        lua_modules::System m_stateFlows;
+        Clock::time_point m_absorbScan;
     };
 
 } // namespace cheat::features

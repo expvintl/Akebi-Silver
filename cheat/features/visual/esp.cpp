@@ -25,6 +25,61 @@ namespace cheat::features
         constexpr int stateChangesToLog = 16;
         constexpr std::int64_t eliteTier = 2;
         constexpr std::int64_t bossTier = 3;
+        // SMC_Common_Puzzle.PuzzleStateType
+        constexpr std::int64_t puzzlePlaying = 6;
+        constexpr std::int64_t puzzleFinished = 7;
+        constexpr std::int64_t puzzleFinishing = 8;
+        // SMC_Common_Puzzle.PuzzleInitStateType.Finish
+        constexpr std::int64_t puzzleLoadedFinished = 2;
+        constexpr std::string_view stateFlowMap = "InterActingObjectStateMap";
+        constexpr std::string_view pickupConfirmed = "LogicEvent_CollectSuccess";
+        // Where a pickup is on offer, so a flow that returns here can be taken again.
+        constexpr std::int32_t readyState = 0;
+
+        // The states an object only reaches after the server confirmed its pickup, from Lua's
+        // copy of the object's state flow. They differ by object: a postbox ends in other states
+        // than the ones C_CollectSystemConst names.
+        std::vector<std::int32_t> takenStates(std::uintptr_t stateFlowItem)
+        {
+            struct Transition
+            {
+                std::int32_t from = 0;
+                std::int32_t to = 0;
+            };
+            std::vector<Transition> transitions;
+            std::vector<std::int32_t> taken;
+            const auto add = [&taken](std::int32_t state)
+            {
+                if (state != readyState && std::ranges::find(taken, state) == taken.end())
+                    taken.push_back(state);
+            };
+            for (const sdk::lua::Entry& entry : sdk::lua::entries(
+                     lua_modules::follow(stateFlowItem, {"StateFlowLoader", "StateFlowConfig"})))
+            {
+                if (entry.value.tag != sdk::lua::Tag::table) continue;
+                const std::uintptr_t config = entry.value.object();
+                const auto from = sdk::lua::field(config, "FromStateIndex").integer();
+                const auto to = sdk::lua::field(config, "ToStateIndex").integer();
+                if (!from || !to) continue;
+                transitions.push_back(
+                    {static_cast<std::int32_t>(*from), static_cast<std::int32_t>(*to)});
+                for (const sdk::lua::Entry& condition :
+                     sdk::lua::entries(lua_modules::tableField(config, "ConditionGroup")))
+                {
+                    if (condition.value.tag != sdk::lua::Tag::table) continue;
+                    const auto event = sdk::lua::toString(
+                        sdk::lua::field(condition.value.object(), "LogicEventKey"));
+                    if (event && event->starts_with(pickupConfirmed)) add(transitions.back().to);
+                }
+            }
+            for (std::size_t i = 0; i < taken.size(); ++i)
+            {
+                for (const Transition& transition : transitions)
+                    if (transition.from == taken[i]) add(transition.to);
+            }
+            return taken;
+        }
+
         float stroke(float value)
         {
             return std::isfinite(value) ? std::clamp(value, 1.0f, 6.0f) : 1.0f;
@@ -218,7 +273,7 @@ namespace cheat::features
             }
             if (!found) ImGui::TextDisabled("没有匹配的类别");
             ImGui::Separator();
-            core::ui::toggle("隐藏已打开和已收集", m_hideCollected);
+            core::ui::toggle("隐藏已打开、已收集和已解开", m_hideCollected);
 
             ImGui::TableNextColumn();
             ImGui::SeparatorText("显示");
@@ -380,6 +435,7 @@ namespace cheat::features
             m_classes.clear();
             m_entities.clear();
             m_states.clear();
+            m_takenStates.clear();
             m_sinceRefresh = refreshInterval;
         }
 
@@ -403,6 +459,9 @@ namespace cheat::features
     void Esp::onDisable()
     {
         m_entities.clear();
+        m_solvedPieces.clear();
+        m_takenStates.clear();
+        m_unreadFlows.clear();
         std::scoped_lock lock(m_frameMutex);
         m_frame.reset();
     }
@@ -456,7 +515,7 @@ namespace cheat::features
         if (info.kind == Kind::puzzle || info.kind == Kind::interactable)
         {
             info.name = type->GetName();
-            info.object = esp::classifyObject(info.name);
+            info.object = esp::classifyObject(info.name, type->Outer ? type->Outer->GetName() : "");
             if (info.kind == Kind::puzzle) info.object.category = esp::ObjectCategory::puzzle;
         }
         return m_classes.emplace(type, std::move(info)).first->second;
@@ -466,6 +525,9 @@ namespace cheat::features
     void Esp::refresh(const View& view, const Settings& settings, const esp::Names* names)
     {
         m_entities.clear();
+        m_solvedPieces.clear();
+        m_unreadFlows.clear();
+        if (settings.hideCollected) readSolvedPieces();
         const double range = settings.range * refreshRangeSlack;
         const MonsterKeys keys = settings.overworldMonsters ? monsterKeys() : MonsterKeys{};
         const std::int32_t count = SDK::UObject::GObjects->Num();
@@ -494,13 +556,92 @@ namespace cheat::features
             if ((entity.location - view.location).Magnitude() > range) continue;
             entity.category = type.object.category;
             entity.label = type.object.name;
-            if (type.kind == Kind::interactable && names)
-                labelInteractable(
-                    entity, static_cast<const SDK::AInteractingActor&>(actor), type, *names);
+            if (type.kind == Kind::interactable)
+            {
+                const auto& interacting = static_cast<const SDK::AInteractingActor&>(actor);
+                entity.collected =
+                    settings.hideCollected &&
+                    (isTaken(interacting) || (names && names->isCollected(interacting)));
+                if (names) labelInteractable(entity, interacting, type, *names);
+            }
             measure(entity, &actor, settings);
             m_entities.push_back(std::move(entity));
         }
+        learnTakenStates();
         addBattleMonsters(view, settings, names);
+    }
+
+    // A finished puzzle keeps its objects, in whatever state each one ended. One solved in an
+    // earlier session is created as finished and loads only its permanent objects, unless its
+    // task starts it again.
+    void Esp::readSolvedPieces()
+    {
+        constexpr std::string_view puzzles = "CurrentPuzzleInstanceList";
+        const std::uintptr_t manager =
+            m_puzzleManager.get(*m_lua, "PuzzleModule", "PuzzleManager", puzzles);
+        for (const sdk::lua::Entry& puzzle :
+             sdk::lua::entries(lua_modules::tableField(manager, puzzles)))
+        {
+            if (puzzle.value.tag != sdk::lua::Tag::table) continue;
+            const auto state = sdk::lua::field(puzzle.value.object(), "PuzzleState").integer();
+            const auto loaded = sdk::lua::field(puzzle.value.object(), "PuzzleInitState").integer();
+            const bool finished = state == puzzleFinished || state == puzzleFinishing ||
+                                  (loaded == puzzleLoadedFinished && state != puzzlePlaying);
+            if (!finished) continue;
+            for (const sdk::lua::Entry& object :
+                 sdk::lua::entries(lua_modules::tableField(puzzle.value.object(), "PuzzleObjects")))
+            {
+                if (object.value.tag != sdk::lua::Tag::table) continue;
+                const std::uintptr_t handle =
+                    lua_modules::tableField(object.value.object(), "ObjectHandle");
+                if (!handle) continue;
+                if (const auto instance =
+                        sdk::lua::field(handle, "InteractingObjectInstanceID").integer())
+                    m_solvedPieces.insert(static_cast<std::int32_t>(*instance));
+            }
+        }
+    }
+
+    bool Esp::isTaken(const SDK::AInteractingActor& actor)
+    {
+        const std::int32_t instance = actor.InteractingObjectInstanceID;
+        if (actor.bInDestroyState || m_solvedPieces.contains(instance)) return true;
+        const auto known = m_takenStates.find(actor.InteractingObjectTypeID);
+        if (known == m_takenStates.end())
+        {
+            m_unreadFlows.emplace(instance, actor.InteractingObjectTypeID);
+            return false;
+        }
+        return std::ranges::find(known->second, actor.InteractingObjectCurrentStateIndex) !=
+               known->second.end();
+    }
+
+    // One pass over Lua's objects for every type met for the first time. A type Lua holds no
+    // flow for is remembered as having no taken states.
+    void Esp::learnTakenStates()
+    {
+        if (m_unreadFlows.empty()) return;
+        const std::uintptr_t system =
+            m_stateFlows.get(*m_lua, "InteractingObjectSubModule", "StateFlowSystem", stateFlowMap);
+        if (!system) return;
+        for (const sdk::lua::Entry& entry :
+             sdk::lua::entries(lua_modules::tableField(system, stateFlowMap)))
+        {
+            const auto instance = entry.key.integer();
+            if (!instance || entry.value.tag != sdk::lua::Tag::table) continue;
+            const auto unread = m_unreadFlows.find(static_cast<std::int32_t>(*instance));
+            if (unread == m_unreadFlows.end() || m_takenStates.contains(unread->second)) continue;
+            const auto& states =
+                m_takenStates.emplace(unread->second, takenStates(entry.value.object()))
+                    .first->second;
+            if (states.empty() || m_takenLogged++ >= classesToLog) continue;
+            std::string list;
+            for (const std::int32_t state : states)
+                list += std::format("{}{}", list.empty() ? "" : " ", state);
+            LOG_INFO("ESP: entry {} is taken in states {}", unread->second, list);
+        }
+        for (const auto& [instance, type] : m_unreadFlows)
+            m_takenStates.try_emplace(type);
     }
 
     // UNPCMonsterInstanceBase::TemplateID is the monster's patrol cluster, not a monster type.
@@ -600,7 +741,6 @@ namespace cheat::features
         // Whether the state index holds C_CollectSystemConst state IDs is not confirmed in game;
         // the two logs below show it.
         const std::int32_t state = actor.InteractingObjectCurrentStateIndex;
-        entity.collected = names.isCollected(actor);
         if (!names.hasDisplayNames()) return;
 
         const bool hidden = actor.bHidden;
